@@ -195,8 +195,15 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
 
 /* ---- Title page and notices ---------------------------------------------------------- */
 
-.title-page h1 { font-size: clamp(2.5rem, 1.3rem + 4.8vw, 5rem); margin-top: clamp(1.4rem, 5vw, 5.5rem); }
+/* The title page needs no running head, and has nothing on it to sort the truth out of. */
+.front .running, .front #truth { display: none; }
+.title-page h1 { font-size: min((100vw - 2.6rem) / 8.6, clamp(2.5rem, 1.3rem + 4.8vw, 5rem)); margin-top: clamp(1.4rem, 5vw, 5.5rem); }
 .title-page > p { font-size: 1.375rem; line-height: 1.4; max-width: 27rem; margin: 1.1rem 0 0; }
+.title-page > .how { font-size: 1.1875rem; line-height: 1.5; color: var(--quiet); }
+/* A sentence that has to move to the next line goes in one piece. */
+.title-page > p > span { display: inline-block; }
+@media (max-width: 30rem) { .title-page > p { font-size: 1.25rem; } }
+@media (max-width: 24rem) { .title-page > p { font-size: 1.125rem; } .title-page > .how { font-size: 1.0625rem; } }
 .gather { list-style: none; margin: 2.2rem 0 0; padding: 0; max-width: 27rem; }
 .gather li { display: flex; align-items: baseline; gap: .45rem; color: var(--quiet); }
 .gather li > i { flex: 1; min-width: 1.4rem; border-bottom: 2px dotted var(--rule); transform: translateY(-.22em); }

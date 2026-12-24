@@ -89,14 +89,14 @@
   }
 
   // The next page is fetched while this one is being read. Anybody who has to wait for it is
-  // told what has been found so far.
+  // told what has been found so far. The first of a visit is a well-known orchid.
   let waiting = null;
   function fetchAhead() {
     if (waiting) return;
     const heard = [], next = {};
     const tell = (...news) => { heard.push(news); next.tell?.(...news); };
     next.listen = (to) => { heard.forEach((news) => to(...news)); next.tell = to; };
-    next.job = wiki.draw({}, tell).then((ids) => prepare(ids, tell));
+    next.job = wiki.draw(written ? {} : { quick: true }, tell).then((ids) => prepare(ids, tell));
     next.job.catch(() => { if (waiting === next) waiting = null; });
     waiting = next;
   }
@@ -124,9 +124,8 @@
         dossier = await prepare(await wiki.draw(held || { quick: true }, tell), tell);
       }
       if (turn !== turning) return;
-      const seed = freshSeed(dossier), where = address(dossier.ids, seed);
-      // The title page is not worth going Back to, since it would only turn over by itself.
-      if (location.hash) history.pushState(null, '', where); else history.replaceState(null, '', where);
+      const seed = freshSeed(dossier);
+      history.pushState(null, '', address(dossier.ids, seed));
       show(dossier, seed);
     } catch (error) {
       if (turn === turning) trouble(error, () => atRandom(held));
@@ -149,7 +148,7 @@
     const where = formula(location.hash);
     if (where) atAddress(where);
     else if (location.hash.length > 1) trouble(Object.assign(new Error('That is not the address of a page.'), { lost: true }));
-    else atRandom();
+    else frontPage();
   }
 
   function busy(on) {
@@ -161,13 +160,31 @@
   function turnTo(node, title) {
     const leaf = $('leaf'), held = leaf.contains(document.activeElement);
     leaf.replaceChildren(node);
+    root.classList.toggle('front', node === front);
     if (held) leaf.focus({ preventScroll: true });
     scrollTo({ top: 0, behavior: 'instant' });
     document.title = title ? `${title} · ${TITLE}` : TITLE;
     $('folio').textContent = '';
   }
 
-  // ---- The title page, which doubles as the waiting room --------------------------------
+  // ---- The title page ------------------------------------------------------------------
+
+  // The book stays shut until somebody opens it, and only gets the first entry ready.
+  const front = $('leaf').firstElementChild;
+  function frontPage() {
+    turning++;
+    busy(false);
+    fetchAhead();
+    if (front.isConnected) return;
+    open = null;
+    turnTo(front);
+    $('news').textContent = TITLE;
+    $('label').hidden = true;
+    $('frame').classList.remove('pair', 'bare');
+    frontispiece();
+  }
+
+  // ---- The waiting room ------------------------------------------------------------------
 
   const SHELVES = { orchid: 'An orchid', virtue: 'An idea', trade: 'A trade', malady: 'A complaint', photo: 'A picture' };
 
@@ -175,14 +192,8 @@
   function gather(turn) {
     const lines = {};
     const list = el('ul.gather', {}, Object.entries(SHELVES).map(([kind, name]) => (lines[kind] = el('li', {}, el('span', {}, name), el('i'), el('span', {}, '…')))));
-    const already = $('leaf').querySelector('.title-page:not(.notice)');
-    if (already) {
-      already.querySelector('.gather')?.remove();
-      already.append(list);
-    } else {
-      open = null;
-      turnTo(el('div.title-page', {}, el('h1', {}, TITLE), el('p', {}, 'Looking along the shelves.'), list));
-    }
+    open = null;
+    turnTo(el('div.title-page', {}, el('h1', {}, 'Looking along the shelves'), list));
     return (kind, text) => {
       const line = lines[kind];
       if (turn !== turning || !line || !text) return;
@@ -360,9 +371,11 @@
     if (button) { button.textContent = on ? 'See the engraving' : 'See the original'; button.setAttribute('aria-pressed', on); }
   }
 
-  // An orchid that has never existed, to look at while a real one is found.
-  function frontispiece() {
-    const random = chance(String(Math.random()));
+  // An orchid that has never existed, for the title page.
+  let flower;
+  function frontispiece(same) {
+    if (!same) flower = String(Math.random());
+    const random = chance(flower);
     const img = engraver.imagine(random), reading = engraver.read(img);
     dye(reading);
     press(img, reading, random);
@@ -374,7 +387,11 @@
     const now = r.width / r.height, before = shape;
     if (!before) { shape = now; return; }
     clearTimeout(settle);
-    if (Math.abs(now / before - 1) > 0.08) settle = setTimeout(() => { shape = now; if (open && $('frame').querySelector('canvas')) plate(open.dossier, $('frame').classList.contains('bare')); }, 350);
+    if (Math.abs(now / before - 1) > 0.08) settle = setTimeout(() => {
+      shape = now;
+      if (open && $('frame').querySelector('canvas')) plate(open.dossier, $('frame').classList.contains('bare'));
+      else if (front.isConnected) frontispiece(true);
+    }, 350);
   }).observe($('frame'));
 
   // ---- Only what is true ----------------------------------------------------------------
@@ -467,12 +484,18 @@
   $('open').addEventListener('click', () => { if ($('open').getAttribute('aria-disabled') !== 'true') atRandom(); });
   $('frame').addEventListener('click', () => { if ($('frame').classList.contains('pair')) compare(); });
   $('truth').addEventListener('click', () => sober(!isSober()));
+  // The running head leads to the title page, even from a notice, which has no address to leave.
+  document.querySelector('.book').addEventListener('click', (event) => {
+    if (location.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    frontPage();
+  });
   $('edition-button').addEventListener('click', showEdition);
   $('edition').addEventListener('click', (event) => { if (event.target === $('edition')) $('edition').close(); });
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || $('edition').open || event.target.closest('input, textarea, select')) return;
     if (event.key === 'ArrowRight' || event.key === 'n') $('open').click();
-    else if (event.key === 't') $('truth').click();
+    else if (event.key === 't' && !root.classList.contains('front')) $('truth').click();
   });
   addEventListener('popstate', visit);
   if (edition.length) keep();

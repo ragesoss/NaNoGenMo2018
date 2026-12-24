@@ -99,10 +99,10 @@
   // but Wikidata also gives one to the odd Warden, and to Koumpounophobia. And an idea has to
   // be a noun, about which Wikipedia is strict: there, “vulgar” is Vulgarism.
   function ingredient(kind, item) {
-    const it = thing(item);
+    const it = thing(item), title = item.sitelinks?.enwiki?.title;
     if (almanac.known.has(item.id)) return it;
     if (kind !== 'virtue') it.label = it.label.replace(/^\p{Lu}(?=\p{Ll}+$|ear of )/u, (c) => c.toLowerCase());
-    else if (new RegExp(`^${it.label}\\p{Ll}+$`, 'iu').test(item.sitelinks?.enwiki?.title)) it.label = item.sitelinks.enwiki.title;
+    else if (/^\p{L}+$/u.test(title) && title.length > it.label.length && title.toLowerCase().startsWith(it.label.toLowerCase())) it.label = title;
     return it;
   }
 

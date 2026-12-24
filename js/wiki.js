@@ -281,7 +281,7 @@
   // and half from the almanac, so that a run of dull luck never lasts long.
   const short = (label, words) => label.length <= 36 && label.split(/\s+/).length <= words && /^[\p{L}\p{M}’'\- ]+$/u.test(label);
   const COMIC = /phobia|^fear of |\bgout|itch|\brash|cough|sneez|hiccup|snor|yawn|blush|cramp|(?:head|tooth|ear|back|belly|stomach)\s?ache|\bwart|\bcorns?\b|callus|\bnail|\bhair|tongue|\btooth|teeth|eyelid|eyelash|\belbow|\bknee|\btoe|\bfoot|\bheel|thumb|finger|wrist|\bnose|\bears?\b|vertigo|dizz|insomn|sleep|hoarse|catarrh|colic|flatul|squint|freckl|dandruff|(?:heart|sun|wind|razor)\s?burn|chilblain|blister|hives|urticaria|eczema|rhinitis|dermatitis|pharyngitis|laryngitis|bursitis|blepharitis|jet lag|(?:motion|sea|car|air|space|travel|altitude|mountain|simulator) ?sickness|pallor|\btics?\b|\bdry /i;
-  const SOLEMN = /oma\b|syndrome|disease|disorder|infect|infest|deficien|deform|anomal|dysplas|dystroph|necro|ulcer|cyst|abscess|lesion|bleed|ha?emorrh|o?edema|fractur|poison|hypo|hyper|apno?ea|whooping|sleeping sickness|loss of|cluster|social/i;
+  const SOLEMN = /oma\b|syndrome|disease|disorder|infect|infest|deficien|deform|anomal|dysplas|dystroph|necro|ulcer|cyst|abscess|lesion|bleed|ha?emorrh|o?edema|fractur|poison|hypo|hyper|apno?ea|whooping|sleeping sickness|loss of|cluster|social|infan|newborn|neonat|child|juvenile|p(?:a)?ediatric|congenital|pregnan|matern|senile/i;
   const VEINS = {
     virtue: {
       // Concepts; philosophers’ concepts, paradoxes and thought experiments; biases and

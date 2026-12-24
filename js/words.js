@@ -20,6 +20,13 @@
     }).join('-')).join(' ');
   }
 
+  // The Fly Orchid and the Lady’s Slipper, but plain Darwin’s Orchid.
+  const BEAST = /^(?:adder|angel|bear|bee|bird|bishop|butterfly|cat|crane|devil|dog|dove|dragon|duck|elf|fairy|fox|frog|goose|hare|heron|horse|hound|king|lad(?:y|ie)|lion|maiden|monk|mouse|nun|queen|serpent|shepherd|snake|soldier|swan|tiger|widow|witch|wolf)$/i;
+  function named(name) {
+    const owner = name.match(/^([^\s-]+?)(?:[’']s|s[’'])\s/);
+    return !owner || BEAST.test(owner[1]) ? 'the ' : '';
+  }
+
   const capital = (s) => s.replace(/^([‘“(]?)(\p{L})/u, (_, lead, letter) => lead + letter.toUpperCase());
 
   // ---- Plurals and articles ----------------------------------------------------------
@@ -326,5 +333,5 @@
     return best;
   }
 
-  book.words = { titleCase, capital, plural, them, article, unique, place, genitive, meaning, roman, tasteful, werner };
+  book.words = { titleCase, named, capital, plural, them, article, unique, place, genitive, meaning, roman, tasteful, werner };
 })(globalThis.OrchidCures ||= {});

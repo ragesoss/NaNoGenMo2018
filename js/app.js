@@ -11,7 +11,7 @@
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TITLE = 'Encyclopedia of Orchid Cures';
+  const TITLE = document.title;
 
   // Small elements, safely: text only ever goes in as text.
   function el(tag, props = {}, ...children) {
@@ -163,7 +163,7 @@
     root.classList.toggle('front', node === front);
     if (held) leaf.focus({ preventScroll: true });
     scrollTo({ top: 0, behavior: 'instant' });
-    document.title = title ? `${title} · ${TITLE}` : TITLE;
+    document.title = title ? `${title} · Satyrion` : TITLE;
     $('folio').textContent = '';
   }
 
@@ -186,18 +186,18 @@
 
   // ---- The waiting room ------------------------------------------------------------------
 
-  const SHELVES = { orchid: 'An orchid', virtue: 'An idea', trade: 'A trade', malady: 'A complaint', photo: 'A picture' };
-
-  // Returns a function to call as each ingredient is found.
+  // The receipt from the title page, made up as the ingredients come to hand. Returns a
+  // function to call as each is found.
   function gather(turn) {
-    const lines = {};
-    const list = el('ul.gather', {}, Object.entries(SHELVES).map(([kind, name]) => (lines[kind] = el('li', {}, el('span', {}, name), el('i'), el('span', {}, '…')))));
+    const receipt = front.querySelector('.receipt').cloneNode(true), lines = receipt.querySelectorAll('li'), found = {};
     open = null;
-    turnTo(el('div.title-page', {}, el('h1', {}, 'Looking along the shelves'), list));
+    turnTo(el('div.title-page.gather', {}, el('h1', {}, 'Looking along the shelves'), receipt));
     return (kind, text) => {
-      const line = lines[kind];
+      const line = lines[Math.min(KINDS.indexOf(kind), 3)];   // both complaints share the last
       if (turn !== turning || !line || !text) return;
-      line.lastChild.replaceWith(el('span', {}, kind === 'orchid' ? el('em', {}, text) : kind === 'photo' ? `by ${text}` : text));
+      found[kind] = text;
+      line.lastElementChild.replaceWith(el('span', { lang: 'en-GB' }, kind === 'orchid' ? el('em', { lang: 'la' }, text)
+        : line === lines[3] ? [found.malady, found.other].filter(Boolean).join(' and ') : text));
       line.className = 'found';
     };
   }
@@ -324,9 +324,13 @@
     return null;
   }
 
+  // The shape of frame that the latest engraving was cut for.
+  let shape;
+
   // Engrave on a new canvas laid over the old one, with the photograph ready on top of it.
   function press(img, reading, random, photo) {
     const mine = ++plates, canvas = el('canvas', { 'aria-hidden': 'true' }), quiet = still();
+    shape = $('frame').clientWidth / $('frame').clientHeight;
     const old = [...$('frame').children];
     $('frame').append(canvas);
     const { crop, done } = engraver.engrave(canvas, img, reading, { random, still: quiet, current: () => mine === plates });
@@ -381,14 +385,12 @@
     press(img, reading, random);
   }
 
-  // Reframe an engraving if the plate changes shape: turning a tablet, say.
-  let shape = 0, settle;
+  // Reframe an engraving if the plate is no longer the shape it was cut for: after turning a
+  // tablet, say.
+  let settle;
   new ResizeObserver(([{ contentRect: r }]) => {
-    const now = r.width / r.height, before = shape;
-    if (!before) { shape = now; return; }
     clearTimeout(settle);
-    if (Math.abs(now / before - 1) > 0.08) settle = setTimeout(() => {
-      shape = now;
+    if (Math.abs(r.width / r.height / shape - 1) > 0.08) settle = setTimeout(() => {
       if (open && $('frame').querySelector('canvas')) plate(open.dossier, $('frame').classList.contains('bare'));
       else if (front.isConnected) frontispiece(true);
     }, 350);
@@ -467,10 +469,10 @@
     target.textContent = 'Binding…';
     target.disabled = true;
     try {
-      const { backgroundColor: paper } = getComputedStyle(document.body), { backgroundColor: bloom } = getComputedStyle($('open'));
-      const file = kind === 'epub' ? await binder.epub(edition, { paper, bloom }) : binder.text(edition);
+      const { backgroundColor: paper, color: ink } = getComputedStyle(document.body), { backgroundColor: bloom } = getComputedStyle($('open'));
+      const file = kind === 'epub' ? await binder.epub(edition, { paper, ink, bloom }) : binder.text(edition);
       const url = URL.createObjectURL(file);
-      el('a', { href: url, download: `encyclopedia-of-orchid-cures.${kind}` }).click();
+      el('a', { href: url, download: `satyrion.${kind}` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       target.textContent = words;
     } catch {

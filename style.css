@@ -1,4 +1,4 @@
-/* Encyclopedia of Orchid Cures
+/* Satyrion
  *
  * Besley is a Clarendon, the face cut in 1845 to make headwords stand out in dictionaries.
  * Old Standard is the sort of thing they were set in. The colours come from the orchid:
@@ -155,7 +155,6 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
 .after p { margin: 0 0 .75rem; }
 .after button { text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in oklab, currentColor 38%, transparent); }
 .after button:hover { color: var(--bloom); }
-.after .colophon { color: var(--quiet); font-size: 1rem; }
 
 /* ---- Only what is true -------------------------------------------------------------- */
 
@@ -165,6 +164,9 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
 .sober .leaf .receipt li > i { border-color: transparent; }
 .sober .leaf .real { color: var(--ink); }
 .sober .leaf h1 .real { color: var(--bloom); }
+/* How the page was made is for readers who ask. */
+.colophon { display: none; font-size: 1rem; }
+.sober .leaf .colophon { display: block; color: var(--quiet); animation: turn .7s both; }
 
 /* ---- Tools -------------------------------------------------------------------------- */
 
@@ -195,21 +197,46 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
 
 /* ---- Title page and notices ---------------------------------------------------------- */
 
-/* The title page needs no running head, and has nothing on it to sort the truth out of. */
-.front .running, .front #truth { display: none; }
 .title-page h1 { font-size: min((100vw - 2.6rem) / 8.6, clamp(2.5rem, 1.3rem + 4.8vw, 5rem)); margin-top: clamp(1.4rem, 5vw, 5.5rem); }
 .title-page > p { font-size: 1.375rem; line-height: 1.4; max-width: 27rem; margin: 1.1rem 0 0; }
-.title-page > .how { font-size: 1.1875rem; line-height: 1.5; color: var(--quiet); }
-/* A sentence that has to move to the next line goes in one piece. */
-.title-page > p > span { display: inline-block; }
-@media (max-width: 30rem) { .title-page > p { font-size: 1.25rem; } }
-@media (max-width: 24rem) { .title-page > p { font-size: 1.125rem; } .title-page > .how { font-size: 1.0625rem; } }
-.gather { list-style: none; margin: 2.2rem 0 0; padding: 0; max-width: 27rem; }
-.gather li { display: flex; align-items: baseline; gap: .45rem; color: var(--quiet); }
-.gather li > i { flex: 1; min-width: 1.4rem; border-bottom: 2px dotted var(--rule); transform: translateY(-.22em); }
-.gather li > :last-child { text-align: right; color: var(--ink); }
+.gather .receipt { margin-top: 2.2rem; }
+.gather li > :first-child { white-space: nowrap; }
+.gather li > :last-child { white-space: normal; text-align: right; }
 .gather li.found > :last-child { animation: turn .4s both; }
+/* All of the receipt should be in sight, and on a phone the heading has to make room. */
+@media (width < 30rem) { .gather h1 { font-size: calc((100vw - 2.6rem) / 13.6); margin-top: 1.1rem; } .gather .receipt { margin-top: 1rem; padding-top: .8rem; } }
+
 .notice button { text-decoration: underline; text-underline-offset: .18em; }
+
+/* The title page itself has no running head, and nothing on it to sort the truth out of. The
+   words are cut to the width of the column, and the imprint stands at the foot. */
+.front .running, .front #truth { display: none; }
+.front main { display: grid; padding-bottom: 1.1rem; }
+.front .title-page { container-type: inline-size; display: flex; flex-direction: column; }
+.front h1 { font-size: min(22.75cqi, 26svh); line-height: .95; letter-spacing: -.03em; margin: clamp(.8rem, 4.4vw, 5rem) 0 0 -.045em; overflow-wrap: normal; text-wrap: initial; }
+.front h1 span { display: block; font-size: min(6.9cqi, 2.6rem); font-weight: 500; line-height: 1.16; letter-spacing: -.01em; margin: .72em 0 0 .13em; color: var(--ink); }
+.front h1 span span { font-size: 1em; margin: 0; white-space: nowrap; }
+.front .title-page > .english { font-size: min(6cqi, 1.75rem); line-height: 1.3; font-style: italic; color: var(--quiet); margin-top: .5rem; max-width: none; }
+.front .title-page > .imprint { font-size: 1.0625rem; color: var(--quiet); margin-top: auto; padding-top: .6rem; }
+
+/* On a phone the picture takes whatever height the words leave. */
+@media screen and (width < 56rem) {
+  .front body { display: flex; flex-direction: column; min-height: 100svh; }
+  .front .plate { flex: 1 0 32svh; display: grid; }
+  .front .frame { height: auto; }
+}
+/* Where there is little room, the receipt is run in to save paper. */
+@media (width < 30rem), (height < 45rem), (width < 56rem) and (height < 64rem) {
+  .front .receipt { display: block; border: 0; margin: .85rem 0 0; padding: 0; font-size: 1.125rem; line-height: 1.4; }
+  .front .receipt .take { float: left; font-size: 3.1rem; line-height: 1; margin-right: .6rem; }
+  .front .receipt :is(ul, li) { display: inline; line-height: inherit; }
+  .front .receipt p { margin: 0; }
+  .front .receipt li { white-space: nowrap; }
+  .front .receipt li::after { content: ','; }
+  .front .receipt li:last-child::after { content: '.'; }
+  .front .receipt li > i { display: none; }
+}
+@media (width < 30rem) { .front .receipt p { display: inline; } }
 
 /* ---- Your edition --------------------------------------------------------------------- */
 

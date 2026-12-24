@@ -365,8 +365,9 @@
       get('malady', () => deal('malady')),
     ]);
     let other;
-    do other = deal('malady').id; while (other === malady);
-    return { orchid: plant, virtue, trade, malady, other };
+    do other = deal('malady'); while (other.id === malady);
+    tell('other', other.label);
+    return { orchid: plant, virtue, trade, malady, other: other.id };
   }
 
   // ---- The dossier -------------------------------------------------------------------
@@ -393,7 +394,7 @@
         throw Object.assign(new Error('That page has been withdrawn.'), { lost: true });
       }
       parts[kind] = ingredient(kind, item);
-      if (kind !== 'other') tell(kind, label);
+      tell(kind, label);
     }
 
     const { author, range, status } = plant.ids;
@@ -401,7 +402,7 @@
     const [names, place, photo] = await Promise.all([
       related.length ? items(related, 'labels|descriptions|sitelinks').catch(() => new Map()) : new Map(),
       plant.wikipedia && !plant.endemic ? home(plant.wikipedia).catch(() => null) : null,
-      plant.photo ? photograph(plant.photo).then((p) => { tell('photo', p.by.text); return p; }).catch(() => null) : null,
+      plant.photo ? photograph(plant.photo).catch(() => null) : null,
     ]);
     const named = (id) => { const item = names.get(id); const x = item && thing(item); return x?.label ? x : null; };
     plant.author = named(author);

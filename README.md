@@ -1,4 +1,6 @@
-# Encyclopedia of Orchid Cures
+# Satyrion
+
+*sive Encyclopædia Remediorum Orchidaceorum;* or, The Encyclopedia of Orchid Cures
 
 A book of remedies that writes itself a page at a time. Each page takes a real orchid, a real idea, a real trade and a real complaint from Wikidata, finds a picture of the orchid at Wikimedia Commons, cuts it into triangles, and works out what the resulting medicine is for.
 
@@ -15,12 +17,14 @@ Open `index.html` in a recent browser. There is nothing to install or build, no 
 The copy on the web is published by GitHub Pages from the root of `master`, so a change made there is live within a few minutes. Its address is kept in `CNAME`.
 
 - **Open at random** (or `→`) turns to a new entry. The next one is got ready while you read, but no page turns by itself. The small title at the top of each page leads back to the front.
-- **Only what is true** (or `t`) fades out everything invented and shows the original picture instead of the engraving. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
+- **Only what is true** (or `t`) fades out everything invented, shows the original picture instead of the engraving, and adds a note on how the page was made. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
 - **See also** keeps one ingredient and changes the rest.
 - **Your edition** binds every entry you open into a copy of your own. Download it as an EPUB, plates and all. At 50,000 words it counts as a novel.
 - The address of a page is its formula: five Wikidata items and a seed. The same address opens at the same entry for everybody, until somebody edits the jokes or the facts.
 
 ## How a page is made
+
+The title page explains this in the Latin of prescriptions: take one orchid, one idea, one trade and two complaints; mix, and let a tale be made. While you wait for a page, the same receipt fills in with whatever has been found.
 
 1. `js/wiki.js` draws an orchid, an idea, a trade and two complaints. The orchid is a random species from a random genus, except in the first entry of a visit, which has to be ready soon and takes one from a short list of photogenic ones. Half of the ideas, trades and complaints come from random Wikidata searches and half from a hand-picked list, which keeps a run of dull luck short. Grave illnesses and other people’s misfortunes are passed over.
 2. It looks up what is known about them: who named the plant and when, where it grows, what gardeners call it, whether it is endangered, what the trade was. If Wikidata does not answer, it asks Wikimedia Commons, which can read the same items.

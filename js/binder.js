@@ -10,8 +10,8 @@
 (function (book) {
   'use strict';
 
-  const { prose, engraver, wiki } = book;
-  const TITLE = 'Encyclopedia of Orchid Cures';
+  const { prose, engraver, wiki, words: { roman } } = book;
+  const TITLE = document.title;
   const number = (n) => n.toLocaleString('en-GB');
 
   // What is worth keeping of a dossier: everything but the picture itself.
@@ -48,6 +48,8 @@ ${body}
   const STYLE = `body { font-family: "Apothecary Signs", serif; line-height: 1.45; margin: 1em 5%; }
 h1 { font: bold 1.9em/1.1 Besley, serif; margin: 0 0 .3em; page-break-before: always; break-before: page; text-align: left; }
 h1 .kind { display: block; font-size: .5em; font-weight: 500; }
+.great { font-size: 3.4em; line-height: 1; margin: .8em 0 .3em; }
+.great .kind { font-size: .305em; line-height: 1.2; margin-top: .6em; }
 a { color: inherit; }
 h1 a { text-decoration: none; }
 nav ol { list-style: none; padding: 0; }
@@ -96,6 +98,10 @@ blockquote footer { font-style: normal; font-size: .9em; }
     return `${name}${photo.hung ? '. ' : ', a'}${prose.thanks(photo).slice(photo.hung ? 0 : 1)} ${link(photo.by.text || 'an unrecorded hand', photo.by.url)}${photo.licence ? `, ${link(photo.licence.text, photo.licence.url)}` : ''}, ${link('Wikimedia Commons', photo.page)}.`;
   }
 
+  // The receipt on the title page, for a book of so many entries.
+  const receipt = (n) => (n === 1 ? 'Satyrii j, Notionis j, Artis j, Morborum ij. Misce, fiat fabula.'
+    : `Satyriorum ${roman(n)}, Notionum ${roman(n)}, Artium ${roman(n)}, Morborum ${roman(2 * n)}. Misce, fiant fabulæ.`);
+
   async function epub(edition, colours) {
     // Encyclopedias are in alphabetical order, by idea: Boredom, Tincture of.
     const entries = edition.map((p) => {
@@ -111,9 +117,11 @@ blockquote footer { font-style: normal; font-size: .9em; }
     const faces = fonts.map(([name]) => `@font-face { ${FACES[name]} src: url(${name}); }\n`).join('');
 
     const files = [['style.css', faces + STYLE], ...fonts, ['cover.jpg', await cover(entries, colours)]];
-    files.push(['title.xhtml', leaf(TITLE, `<h1>${TITLE}</h1>
-<p>This copy was bound on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. It has ${entries.length === 1 ? 'one entry' : `${number(entries.length)} entries`} and ${number(words)} words, of which ${Math.max(1, Math.round((100 * genuine) / words))}% are true. Anything true is a link the first time it comes up on a page.</p>
-<p>There is no other copy like it. None of it is medicine.</p>`, 'titlepage')]);
+    const bound = new Date();
+    files.push(['title.xhtml', leaf(TITLE, `<h1 class="great" lang="la" xml:lang="la">Satyrion <span class="kind">sive Encyclopædia<br/>Remediorum Orchidaceorum</span></h1>
+<p class="lede"><i>or, The Encyclopedia of Orchid Cures</i></p>
+<p lang="la" xml:lang="la">${signs ? '℞' : 'Recipe'} ${receipt(entries.length)}</p>
+<p lang="la" xml:lang="la">Ex officina lectoris, ${roman(bound.getFullYear()).replace(/j$/, 'i').toUpperCase()}</p>`, 'titlepage')]);
     for (const [i, p] of entries.entries()) {
       p.file = `entry-${i + 1}.xhtml`;
       const print = p.plate ? engraver.reprint(p.plate, 800) : p.facts.photo?.hung && await borrow(p.facts.photo);
@@ -122,7 +130,8 @@ blockquote footer { font-style: normal; font-size: .9em; }
       files.push([p.file, chapter(p.entry, p.facts, plate, signs)]);
     }
     files.push(['sources.xhtml', leaf('Sources', `<h1>Sources</h1>
-<p>The orchids, ideas, trades and complaints come from <a href="https://www.wikidata.org/">Wikidata</a>, whose data is free for anybody to use. Where a plant grows was sometimes read from its article in <a href="https://en.wikipedia.org/">Wikipedia</a>. The names of the colours are Patrick Syme’s, from <a href="https://en.wikipedia.org/wiki/Werner%27s_Nomenclature_of_Colours">Werner’s Nomenclature of Colours</a> (1821). Everybody else in this book was made up, and so was everything they did.</p>
+<p>This copy was bound on ${bound.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}, and there is no other like it. It has ${entries.length === 1 ? 'one entry' : `${number(entries.length)} entries`} and ${number(words)} words, of which ${Math.max(1, Math.round((100 * genuine) / words))}% are true. Anything true is a link the first time it comes up on a page.</p>
+<p>The orchids, ideas, trades and complaints come from <a href="https://www.wikidata.org/">Wikidata</a>, whose data is free for anybody to use. Where a plant grows was sometimes read from its article in <a href="https://en.wikipedia.org/">Wikipedia</a>. The names of the colours are Patrick Syme’s, from <a href="https://en.wikipedia.org/wiki/Werner%27s_Nomenclature_of_Colours">Werner’s Nomenclature of Colours</a> (1821). Everybody else in this book was made up, and so was everything they did. None of it is medicine.</p>
 <p>The plates are these pictures, or were cut in triangles from them, and may be used again on the same terms:</p>
 <ul class="sources">${entries.filter((p) => p.shown && p.facts.photo).map((p) => `<li>${credit(p.facts)}</li>`).join('\n') || '<li>None in this copy.</li>'}</ul>`, 'backmatter')]);
     files.push(['nav.xhtml', leaf('Contents', `<nav epub:type="toc" id="toc"><h1>Contents</h1>
@@ -136,9 +145,9 @@ blockquote footer { font-style: normal; font-size: .9em; }
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="en-GB">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="id">orchid-cures-${Date.now().toString(36)}-${words.toString(36)}</dc:identifier>
-<dc:title>${TITLE}</dc:title>
+<dc:title>${esc(TITLE)}</dc:title>
 <dc:language>en-GB</dc:language>
-<dc:description>${number(entries.length)} remedies, each made from a real orchid and a real idea by somebody who did not exist.</dc:description>
+<dc:description>℞ ${receipt(entries.length)}</dc:description>
 <meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+/, '')}</meta>
 <meta name="cover" content="cover-jpg"/>
 </metadata>
@@ -170,7 +179,7 @@ ${['title.xhtml', 'nav.xhtml', ...entries.map((p) => p.file), 'sources.xhtml'].m
   const jpeg = (canvas) => new Promise((done) => { canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.85); });
 
   // The newest picture, under the title.
-  async function cover(entries, { paper, bloom }) {
+  async function cover(entries, { paper, ink, bloom }) {
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     canvas.width = 1200; canvas.height = 1600;
     g.fillStyle = paper; g.fillRect(0, 0, 1200, 1600);
@@ -182,10 +191,16 @@ ${['title.xhtml', 'nav.xhtml', ...entries.map((p) => p.file), 'sources.xhtml'].m
       g.drawImage(print, (1200 - wide) / 2, 550 + (newest.plate ? (1050 - high) / 2 : 0), wide, high);
       g.restore();
     }
-    const face = '700 142px Besley, Georgia, serif';
-    await document.fonts.load(face).catch(() => {});
-    g.fillStyle = bloom; g.font = face; g.letterSpacing = '-2px';
-    ['Encyclopedia', 'of Orchid', 'Cures'].forEach((line, i) => g.fillText(line, 80, 205 + i * 142));
+    await document.fonts.load('700 236px Besley').catch(() => {});
+    const line = (text, weight, size, colour, x, y) => {
+      g.font = `${weight} ${size}px Besley, Georgia, serif`;
+      g.letterSpacing = weight === 700 ? '-7px' : '-1px';
+      g.fillStyle = colour;
+      g.fillText(text, x, y, 1200 - 2 * x);
+    };
+    line('Satyrion', 700, 236, bloom, 69, 255);
+    line('sive Encyclopædia', 500, 72, ink, 79, 385);
+    line('Remediorum Orchidaceorum', 500, 72, ink, 79, 469);
     return jpeg(canvas);
   }
 

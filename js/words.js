@@ -161,15 +161,17 @@
   // The jokes need gout, not grief. Anything that would mean a real family's worst year,
   // or that punches at a people or a faith, is passed over and another drawn.
   const GRAVE = new RegExp([
-    'cancer', 'carcino', 'tumou?r', 'sarcoma', 'lymphom', 'leuk', 'melanom', 'neoplas', 'blastom', 'gliom', 'metasta', 'malignan', 'myelom', 'adenom',
-    'autis', 'asperger', 'intellectual', 'retard', 'dementia', 'alzheimer', 'parkinson', 'huntington', 'sclerosis', 'dystroph', 'cystic fibrosis', 'palsy',
-    'syndactyl', 'trisom', 'chromosom', 'deletion', 'duplication', 'monosom', 'down syndrome', 'congenital', 'birth', 'foet', 'fetal', 'fetus', 'neonat', 'infant', 'newborn', 'child', 'paediatr', 'pediatr', 'juvenile', 'pregnan', 'abort', 'miscarr', 'matern', 'obstetr',
-    'hiv', 'aids', 'ebola', 'covid', 'coronavirus', 'sars', 'smallpox', 'cholera', 'plague', 'leprosy', 'tubercul', 'malaria', 'polio', 'rabies', 'measles', 'hepatitis',
-    'suicid', 'self-harm', 'depressi', 'schizo', 'bipolar', 'psychos', 'anorexi', 'bulimi', 'addict', 'alcohol', 'overdose', 'opioid', 'abuse', 'trauma', 'rape', 'sexual', 'paedo', 'pedo', 'gender', 'homosex', 'transsex', 'genital', 'penis', 'vagin', 'erect',
-    'lethal', 'fatal', 'death', 'dead', 'mortal', 'terminal', 'stroke', 'infarct', 'heart failure', 'cardiac', 'aneurysm', 'embol', 'sepsis', 'gangren', 'amputat', 'atroph', 'paraly', 'encephal', 'epilep', 'seizure', 'coma\\b',
-    'nazi', 'führer', 'fuhrer', 'fascis', 'genocid', 'holocaust', 'antisemit', 'racis', 'racial', 'apartheid', 'lynch', 'pogrom', 'colonial', 'terror', 'jihad', 'massacre', 'torture', 'execution', 'slave', 'slavery', 'traffick', 'prostitut', 'courtesan', 'concubin', 'eunuch', 'castrat', 'pimp', 'porn', 'camp guard',
+    'cancer', 'carcino', 'tumou?r', 'sarcoma', 'lymphom', 'leuka?em', 'melanom', 'neoplas', 'blastom', 'gliom', 'metasta', 'malignan', 'myelom', 'adenom',
+    'autis', 'asperger', 'intellectual(?:ly)? (?:disab|impair)', 'retard', 'dementia', 'alzheimer', 'parkinson', 'huntington', 'sclerosis', 'dystroph', 'cystic fibrosis', 'palsy',
+    'dactyl', 'phalang', 'malform', 'hereditar', 'familial', 'genetic (?:dis|cond|anom|mut)', 'chemotherap', 'trisom', 'chromosom', 'deletion', 'duplication', 'monosom', 'down syndrome', 'congenital', 'birth', 'foet', 'fetal', 'fetus', 'neonat', 'infants?\\b', 'newborn', 'child', 'paediatr', 'pediatr', 'juvenile', 'pregnan', 'abort', 'miscarr', 'matern', 'obstetr',
+    '\\bhiv\\b', 'aids', 'ebola', 'covid', 'coronavirus', '\\bsars\\b', 'smallpox', 'cholera', 'plague', 'leprosy', 'tubercul', 'malaria', 'polio', 'rabies', 'measles', 'hepatitis',
+    'suicid', 'self-harm', 'depressi', 'schizo', 'bipolar', 'psychos[ei]', 'anorexi', 'bulimi', 'addict', 'alcohol', 'overdose', 'opioid', 'abuse', 'trauma', '\\brap(?:e|es|ed|ist|ists)\\b', 'sexual', '\\bpa?edo', 'gender', 'homosex', 'transsex', 'genital', 'penis', 'vagin', 'erectil', '\\banal\\b', '\\banus\\b', 'menstr', 'orgasm', '\\berotic', 'fetish', 'cuckold', 'jizz',
+    'lethal', 'fatal', 'death', 'dead', 'mortal', 'terminal', '\\bstroke\\b', 'infarct', 'heart failure', 'cardiac', 'aneurysm', 'embol', 'sepsis', 'gangren', 'amputat', 'atroph', 'paraly', 'encephal', 'epilep', 'seizure', 'coma\\b',
+    'violen', 'murder', 'homicid', 'war crime', 'poverty', 'famine', 'starv', 'refugee', 'homeless', 'hitler', 'mussolini', 'stalin',
+    'nazi', 'führer', 'fuhrer', 'fascis', 'genocid', 'holocaust', 'antisemit', 'racis', 'racial', '^races?$', 'slurs?\\b', 'apartheid', 'lynch', 'pogrom', 'colonial', 'terror', 'jihad', 'massacre', 'torture', 'execution', 'slave', 'slavery', 'traffick', 'prostitut', 'courtesan', 'concubin', 'eunuch', 'castrat', '\\bpimps?\\b', 'porn', 'camp guard',
     'diabet', 'cleft', 'clubfoot', '(?:homo|trans|bi|lesbo|xeno|islamo|judeo|negro|afro|russo|sino|gynaeco|gyneco|fat ?)phob', 'suprem', 'zionis',
-    'jew', 'muslim', 'islam', 'christian', 'hindu', 'sikh', 'gypsy', 'negro', 'aborigin', 'indigenous', 'tribal', 'native american', 'caste', 'untouchable',
+    'religio', 'theolog', 'sacred', '\\bdivine\\b', 'deity', 'goddess', 'worship', 'prayer', 'buddh', 'confuci', 'krishna', 'sanskrit',
+    '\\bjew(?:s|ish)?\\b', 'judai', 'muslim', 'islam', 'christian', 'hindu', 'sikh', 'gypsy', 'negro', 'aborigin', 'indigenous', 'tribal', 'native american', '\\bcastes?\\b', 'untouchable',
   ].join('|'), 'i');
   const tasteful = (label, description = '') => !GRAVE.test(label) && !GRAVE.test(description);
 

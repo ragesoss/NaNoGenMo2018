@@ -186,17 +186,20 @@
 
   async function photograph(file) {
     const { query } = await ask(COMMONS, {
-      action: 'query', prop: 'imageinfo', titles: `File:${file}`, redirects: '1',
-      iiprop: 'url|size|extmetadata', iiurlwidth: '960', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|Categories', iiextmetadatalanguage: 'en',
+      action: 'query', prop: 'imageinfo|pageimages', titles: `File:${file}`, redirects: '1',
+      iiprop: 'url|size|extmetadata', iiurlwidth: '960', piprop: 'thumbnail', pithumbsize: '500', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|Categories', iiextmetadatalanguage: 'en',
     });
     const info = query.pages[0]?.imageinfo?.[0];
     if (!info) throw new Error('no such photograph');
     const about = info.extmetadata || {};
-    const { img, open } = await develop(info.thumburl || info.url);
+    // Commons asks to be sent for pictures in one of its usual sizes, and not for originals.
+    // A picture too small for the first size is had in the second, and only then as it is.
+    const usual = info.width > 960 ? info.thumburl : query.pages[0].thumbnail?.source, whole = info.thumburl || info.url;
+    const { img, src, open } = await develop([usual || whole, whole === usual ? usual.replace('//thumb.wikimedia.org/', '//upload.wikimedia.org/') : whole]);
     const filed = `${file}|${about.Categories?.value}`, year = /\b1[5-9]\d\d\b/.exec(about.DateTimeOriginal?.value);
     return {
       old: /herbari|\b(?:holo|iso|lecto|syn)types?\b/i.test(filed) ? 'pressed' : /botanical (?:illustration|magazine)|engraving|lithograph/i.test(filed) || year?.[0] < 1930 ? 'engraved' : null,
-      img, open, page: web(info.descriptionurl), thumb: web(info.thumburl || info.url),
+      img, open, page: web(info.descriptionurl), thumb: web(src),
       by: credit(about.Artist?.value),
       licence: about.LicenseShortName && { text: credit(about.LicenseShortName.value).text.replace(/^Public domain$/, 'public domain'), url: web(about.LicenseUrl?.value) },
     };
@@ -204,11 +207,11 @@
 
   // `open` means the pixels may be read, which the engraver needs. Failing that, a picture
   // that can only be looked at is still better than none.
-  async function develop(src) {
-    for (const url of new Set([src, src.replace('//thumb.wikimedia.org/', '//upload.wikimedia.org/')])) {
-      try { return { img: await picture(url, true), open: true }; } catch { /* try the next */ }
+  async function develop(sources) {
+    for (const src of new Set(sources)) {
+      try { return { img: await picture(src, true), src, open: true }; } catch { /* try the next */ }
     }
-    return { img: await picture(src, false), open: false };
+    return { img: await picture(sources[0], false), src: sources[0], open: false };
   }
 
   function picture(src, open) {

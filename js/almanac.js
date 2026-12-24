@@ -74,8 +74,8 @@
     Q33378 Zeno’s paradoxes
   `;
 
-  // Orchids that have sat for a good photograph. The first page of a visit comes from here, since
-  // somebody is waiting for it, and so does every page if no search is answering at all.
+  // Orchids that have sat for a good photograph. The first entry of a visit comes from here, so
+  // that it is ready soon, and so does every entry if no search is answering at all.
   const ORCHIDS = `
     Q158118 Anacamptis pyramidalis; Q133818 Angraecum sesquipedale; Q15111744 Arundina graminifolia;
     Q159003 Bletilla striata; Q500618 Brassavola nodosa; Q1595652 Bulbophyllum lobbii;

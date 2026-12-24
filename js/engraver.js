@@ -151,15 +151,29 @@
       else if (map[i] < 0.35) surround.push([...p, 1 - map[i]]);
     }
     const colours = cluster(flower.length > 40 ? flower : surround, 6);
+    const ground = cluster(surround.length > 40 ? surround : flower, 2)[0];
     const chroma = (c) => Math.hypot(c[1], c[2]);
     const heaviest = Math.max(...colours.map((c) => c[3]));
     // The bloom is the colour you would name if asked: vivid first, common second, and the
-    // green of leaves only if there is nothing better to say.
+    // green of leaves only if there is nothing better to say. White is as good as vivid when
+    // it stands out from what is behind it.
     const leafy = (c) => { const hue = (Math.atan2(c[2], c[1]) * 180) / Math.PI; return hue > 105 && hue < 155; };
-    const vivid = (c) => (chroma(c) + 0.012) * Math.sqrt(c[3] / heaviest) * (c[0] < 0.25 ? 0.5 : 1) * (leafy(c) ? 0.35 : 1);
+    const shining = (c) => 0.5 * Math.max(0, c[0] - Math.max(0.78, ground[0] + 0.2));
+    const vivid = (c) => (chroma(c) + shining(c) + 0.012) * Math.sqrt(c[3] / heaviest) * (c[0] < 0.25 ? 0.5 : 1) * (leafy(c) ? 0.35 : 1);
     const bloom = [...colours].sort((a, b) => vivid(b) - vivid(a))[0];
-    const ground = cluster(surround.length > 40 ? surround : flower, 2)[0];
-    return { width: w, height: h, map, colours, bloom, ground };
+    return { width: w, height: h, map, colours, bloom, ground, drawn: isDrawing(lab, ground) };
+  }
+
+  // The pictures of the rarer orchids are often pages from old books. A drawing has no colour
+  // but the paper’s own, going darker where there is ink.
+  function isDrawing(lab, paper) {
+    const n = lab.length / 3;
+    let coloured = 0;
+    for (let i = 0; i < n; i++) {
+      const shade = lab[i * 3] / paper[0];
+      if (Math.hypot(lab[i * 3 + 1] - paper[1] * shade, lab[i * 3 + 2] - paper[2] * shade) > 0.03) coloured++;
+    }
+    return paper[0] > 0.75 && coloured / n < 0.03;
   }
 
   // Choose the part of the photograph that fills a plate of this shape with the most flower.

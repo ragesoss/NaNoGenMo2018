@@ -61,7 +61,8 @@ a:hover { color: var(--bloom); text-decoration-color: currentColor; }
 .frame canvas, .frame .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .frame canvas { object-fit: cover; animation: settle .8s both; }
 .frame .photo { overflow: hidden; opacity: 0; transition: opacity .7s; }
-.frame .photo img { position: absolute; max-width: none; }
+.frame .photo img { position: absolute; max-width: none; object-fit: cover; }
+.frame .drawn img { object-fit: contain; object-position: top; }
 .frame.bare .photo { opacity: 1; animation: settle .7s both; }
 @keyframes settle { from { opacity: 0; } }
 

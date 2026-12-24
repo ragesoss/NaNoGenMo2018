@@ -169,8 +169,8 @@
     'lethal', 'fatal', 'death', 'dead', 'mortal', 'terminal', '\\bstroke\\b', 'infarct', 'heart failure', 'cardiac', 'aneurysm', 'embol', 'sepsis', 'gangren', 'amputat', 'atroph', 'paraly', 'encephal', 'epilep', 'seizure', 'coma\\b',
     'violen', 'murder', 'homicid', 'war crime', 'poverty', 'famine', 'starv', 'refugee', 'homeless', 'hitler', 'mussolini', 'stalin',
     'nazi', 'führer', 'fuhrer', 'fascis', 'genocid', 'holocaust', 'antisemit', 'racis', 'racial', '^races?$', 'slurs?\\b', 'apartheid', 'lynch', 'pogrom', 'colonial', 'terror', 'jihad', 'massacre', 'torture', 'execution', 'slave', 'slavery', 'traffick', 'prostitut', 'courtesan', 'concubin', 'eunuch', 'castrat', '\\bpimps?\\b', 'porn', 'camp guard',
-    'diabet', 'cleft', 'clubfoot', '(?:homo|trans|bi|lesbo|xeno|islamo|judeo|negro|afro|russo|sino|gynaeco|gyneco|fat ?)phob', 'suprem', 'zionis',
-    'religio', 'theolog', 'sacred', '\\bdivine\\b', 'deity', 'goddess', 'worship', 'prayer', 'buddh', 'confuci', 'krishna', 'sanskrit',
+    'diabet', 'cleft', 'clubfoot', '(?:homo|trans|bi|lesbo|xeno|islamo|judeo|negro|afro|russo|sino|gynaeco|gyneco|gyno|queer|geronto|ephebi|sero|franco|germano|hispano|anglo|polono|turko|indo|helleno|luso|armeno|serbo|perso|arabo|ukraino|zigano|romani?|fat ?)phob', 'prejudic', 'discriminat', 'hostility', 'racialis', 'suprem', 'zionis',
+    'religio', 'theolog', 'sacred', '\\bdivine\\b', 'deity', 'goddess', 'worship', 'prayer', 'buddh', 'confuci', 'fitna', 'krishna', 'sanskrit',
     '\\bjew(?:s|ish)?\\b', 'judai', 'muslim', 'islam', 'christian', 'hindu', 'sikh', 'gypsy', 'negro', 'aborigin', 'indigenous', 'tribal', 'native american', '\\bcastes?\\b', 'untouchable',
   ].join('|'), 'i');
   const tasteful = (label, description = '') => !GRAVE.test(label) && !GRAVE.test(description);

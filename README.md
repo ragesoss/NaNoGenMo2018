@@ -1,6 +1,6 @@
 # Encyclopedia of Orchid Cures
 
-A book of remedies that writes itself a page at a time. Each page takes a real orchid, a real idea, a real trade and a real complaint from Wikidata, finds a photograph of the orchid at Wikimedia Commons, cuts it into triangles, and works out what the resulting medicine is for.
+A book of remedies that writes itself a page at a time. Each page takes a real orchid, a real idea, a real trade and a real complaint from Wikidata, finds a picture of the orchid at Wikimedia Commons, cuts it into triangles, and works out what the resulting medicine is for.
 
 ![Syrup of Bureaucracy: an orchid cut in triangles on the left, and the remedy made from it on the right](docs/entry.jpg)
 
@@ -13,16 +13,16 @@ Open `index.html` in a recent browser. There is nothing to install or build, no 
 To put it on the web, turn on GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `/ (root)`).
 
 - **Open at random** (or `→`) turns to a new entry. The next one is fetched while you read.
-- **Only what is true** (or `t`) fades out everything invented and shows the photograph instead of the engraving. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
+- **Only what is true** (or `t`) fades out everything invented and shows the original picture instead of the engraving. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
 - **See also** keeps one ingredient and changes the rest.
 - **Your edition** binds every entry you open into a copy of your own. Download it as an EPUB, plates and all. At 50,000 words it counts as a novel.
 - The address of a page is its formula: five Wikidata items and a seed. The same address opens at the same entry for everybody, until somebody edits the jokes.
 
 ## How a page is made
 
-1. `js/wiki.js` draws an orchid (a random genus, then a random photographed species in it), an idea, a trade and two complaints. Half of the ideas, trades and complaints come from random Wikidata searches and half from a hand-picked list, which keeps a run of dull luck short. Grave illnesses and other people’s misfortunes are passed over.
+1. `js/wiki.js` draws an orchid (a random genus, then a random species in it that has a picture), an idea, a trade and two complaints. Half of the ideas, trades and complaints come from random Wikidata searches and half from a hand-picked list, which keeps a run of dull luck short. Grave illnesses and other people’s misfortunes are passed over.
 2. It looks up what is known about them: who named the plant and when, where it grows, what gardeners call it, whether it is endangered, what the trade was. If Wikidata does not answer, it asks Wikimedia Commons, which can read the same items.
-3. `js/engraver.js` finds the flower in the photograph, measures its colours, and rebuilds it from about 560 translucent triangles, the way [`primitive`](https://github.com/fogleman/primitive) does. The colours dye the page, and are named after the nearest in *Werner’s Nomenclature of Colours* (1821).
+3. `js/engraver.js` finds the flower in the picture, measures its colours, and rebuilds it from about 560 translucent triangles, the way [`primitive`](https://github.com/fogleman/primitive) does. The colours dye the page, and are named after the nearest in *Werner’s Nomenclature of Colours* (1821). Rare orchids are often illustrated by a page from an old book. That has been engraved once already, so it is hung as it is.
 4. `js/prose.js` picks a form (tincture, snuff, plaster), a real but unsuitable process (cupellation, gold panning), and a school of cure, which decides what the remedy actually does: bring the complaint on, swap it for another, put it off until Michaelmas, move it to the other leg. The history, trial, cautions and testimonial follow from that, so the page keeps to one story.
 5. `js/app.js` drafts the entry forty times and keeps the one least like what you have just been reading.
 
@@ -46,8 +46,8 @@ One copy survives in `output/`: 100 entries and about 3,000 words.
 
 ## Sources
 
-Facts come from [Wikidata](https://www.wikidata.org/) (CC0) and, for where a plant grows, the opening sentences of [Wikipedia](https://en.wikipedia.org/). Photographs come from [Wikimedia Commons](https://commons.wikimedia.org/). Each is credited beside its plate, and the plate may be reused on the same terms as the photograph. Colour names are Patrick Syme’s, with swatch values from [color-name-lists](https://github.com/meodai/color-name-lists). The fonts are Besley, Old Standard and eight signs from Junicode, all under the [SIL Open Font License](fonts/OFL.txt).
+Facts come from [Wikidata](https://www.wikidata.org/) (CC0) and, for where a plant grows, the opening sentences of [Wikipedia](https://en.wikipedia.org/). Pictures come from [Wikimedia Commons](https://commons.wikimedia.org/). Each is credited beside its plate, and the plate may be reused on the same terms as the picture. Colour names are Patrick Syme’s, with swatch values from [color-name-lists](https://github.com/meodai/color-name-lists). The fonts are Besley, Old Standard and eight signs from Junicode, all under the [SIL Open Font License](fonts/OFL.txt).
 
-The photograph in the picture above is by [KENPEI](https://commons.wikimedia.org/wiki/User:KENPEI), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+The photograph behind the plate above is by [KENPEI](https://commons.wikimedia.org/wiki/User:KENPEI), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 None of it is medicine.

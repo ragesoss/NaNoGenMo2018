@@ -91,8 +91,8 @@ blockquote footer { font-style: normal; font-size: .9em; }
 
   function credit({ orchid, photo }) {
     const name = `<i>${esc(orchid.name)}</i>`;
-    if (!photo) return `${name}, imagined. Nobody has lent a photograph.`;
-    return `${name}, after a photograph by ${link(photo.by.text || 'an unrecorded hand', photo.by.url)}${photo.licence ? `, ${link(photo.licence.text, photo.licence.url)}` : ''}, ${link('Wikimedia Commons', photo.page)}.`;
+    if (!photo) return `${name}, imagined. Nobody has lent a picture.`;
+    return `${name}, after a picture by ${link(photo.by.text || 'an unrecorded hand', photo.by.url)}${photo.licence ? `, ${link(photo.licence.text, photo.licence.url)}` : ''}, ${link('Wikimedia Commons', photo.page)}.`;
   }
 
   async function epub(edition, colours) {
@@ -121,7 +121,7 @@ blockquote footer { font-style: normal; font-size: .9em; }
     }
     files.push(['sources.xhtml', leaf('Sources', `<h1>Sources</h1>
 <p>The orchids, ideas, trades and complaints come from <a href="https://www.wikidata.org/">Wikidata</a>, whose data is free for anybody to use. Where a plant grows was sometimes read from its article in <a href="https://en.wikipedia.org/">Wikipedia</a>. The names of the colours are Patrick Syme’s, from <a href="https://en.wikipedia.org/wiki/Werner%27s_Nomenclature_of_Colours">Werner’s Nomenclature of Colours</a> (1821). Everybody else in this book was made up, and so was everything they did.</p>
-<p>The plates were cut in triangles from these photographs, and may be used again on the same terms as the photographs themselves:</p>
+<p>The plates were cut in triangles from these pictures, and may be used again on the same terms as the pictures themselves:</p>
 <ul class="sources">${entries.filter((p) => p.plate && p.facts.photo).map((p) => `<li>${credit(p.facts)}</li>`).join('\n') || '<li>None in this copy.</li>'}</ul>`, 'backmatter')]);
     files.push(['nav.xhtml', leaf('Contents', `<nav epub:type="toc" id="toc"><h1>Contents</h1>
 <ol>${entries.map((p) => `<li><a href="${p.file}">${esc(p.index)}</a></li>`).join('\n')}

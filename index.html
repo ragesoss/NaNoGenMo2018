@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Encyclopedia of Orchid Cures</title>
+<meta name="description" content="Every orchid is good for something. Each page of this encyclopedia is written as you open it, from a real orchid, a real idea, a real trade and a real complaint.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23b04a9a'%3E%3Cpath d='M16 15 12 3h8z'/%3E%3Cpath d='M16 15 2 8l3 9z' opacity='.85'/%3E%3Cpath d='m16 15 14-7-3 9z' opacity='.85'/%3E%3Cpath d='M16 15 5 27l8-1z' opacity='.65'/%3E%3Cpath d='m16 15 11 12-8-1z' opacity='.65'/%3E%3C/g%3E%3Cpath d='m16 14-5 10 5 7 5-7z' fill='%23e0a020'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="js/words.js"></script>
+<script defer src="js/almanac.js"></script>
+<script defer src="js/prose.js"></script>
+<script defer src="js/wiki.js"></script>
+<script defer src="js/engraver.js"></script>
+<script defer src="js/binder.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<figure class="plate">
+  <div class="frame" id="frame"></div>
+  <figcaption class="label" id="label" hidden></figcaption>
+</figure>
+
+<div class="page">
+  <header class="running">
+    <a href="#" class="book">Encyclopedia of Orchid Cures</a>
+    <span id="folio"></span>
+  </header>
+
+  <main id="leaf" tabindex="-1">
+    <div class="title-page">
+      <h1>Encyclopedia of Orchid Cures</h1>
+      <p>Every orchid is good for something. This book finds out what, a page at a time, as you open it.</p>
+      <noscript><p>The pages are written in your browser, so this book needs JavaScript.</p></noscript>
+    </div>
+  </main>
+
+  <nav class="tools" aria-label="This book">
+    <button type="button" class="open" id="open">Open at random</button>
+    <button type="button" id="truth" aria-pressed="false">Only what is true</button>
+    <button type="button" id="edition-button">Your edition</button>
+  </nav>
+</div>
+
+<dialog class="edition" id="edition" aria-labelledby="edition-title"></dialog>
+<p class="unseen" id="news" role="status"></p>
+
+</body>
+</html>

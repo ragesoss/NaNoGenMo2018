@@ -1,0 +1,239 @@
+/* Encyclopedia of Orchid Cures
+ *
+ * Besley is a Clarendon, the face cut in 1845 to make headwords stand out in dictionaries.
+ * Old Standard is the sort of thing they were set in. The colours come from the orchid:
+ * app.js measures the photograph and sets --ground-* for the paper and --bloom-* for the ink
+ * of the headword, and everything below is mixed from those two.
+ */
+
+@font-face { font-family: 'Besley'; src: url('fonts/besley-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Besley'; src: url('fonts/besley-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Old Standard'; src: url('fonts/old-standard-tt-latin-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Old Standard'; src: url('fonts/old-standard-tt-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Old Standard'; src: url('fonts/old-standard-tt-latin-400-italic.woff2') format('woff2'); font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Old Standard'; src: url('fonts/old-standard-tt-latin-ext-400-italic.woff2') format('woff2'); font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Apothecary Signs'; src: url('fonts/apothecary-signs.woff2') format('woff2'); font-display: swap; unicode-range: U+0292, U+2042, U+2108, U+2114, U+211E, U+2125, U+261E, U+2767; }
+
+:root {
+  color-scheme: light dark;
+  --ground-h: 130; --ground-c: .022;
+  --bloom-h: 330; --bloom-c: .15;
+
+  --paper: oklch(.95 var(--ground-c) var(--ground-h));
+  --ink: oklch(.24 .03 var(--ground-h));
+  --quiet: oklch(.45 .035 var(--ground-h));
+  --bloom: oklch(.46 var(--bloom-c) var(--bloom-h));
+  --rule: color-mix(in oklab, var(--ink) 26%, var(--paper));
+  --blank: color-mix(in oklab, var(--ink) 20%, var(--paper));
+
+  --head: 'Besley', 'Clarendon', 'Rockwell', 'Georgia', serif;
+  --text: 'Apothecary Signs', 'Old Standard', 'Old Standard TT', 'Bodoni 72', 'Times New Roman', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(.2 calc(var(--ground-c) * .8) var(--ground-h));
+    --ink: oklch(.91 .014 var(--ground-h));
+    --quiet: oklch(.72 .025 var(--ground-h));
+    --bloom: oklch(.8 calc(var(--bloom-c) * .85) var(--bloom-h));
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh;
+  background: var(--paper); color: var(--ink);
+  font: 1.1875rem/1.52 var(--text);
+  font-variant-numeric: oldstyle-nums;
+  transition: background-color .9s, color .9s;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in oklab, currentColor 38%, transparent); }
+a:hover { color: var(--bloom); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--bloom); outline-offset: 3px; border-radius: 1px; }
+.unseen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- The spread ------------------------------------------------------------------- */
+
+.plate { position: relative; margin: 0; }
+.frame { position: relative; overflow: hidden; background: var(--blank); height: min(105vw, 50svh); }
+.frame.pair { cursor: pointer; }
+.frame canvas, .frame .photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame canvas { object-fit: cover; animation: settle .8s both; }
+.frame .photo { overflow: hidden; opacity: 0; transition: opacity .7s; }
+.frame .photo img { position: absolute; max-width: none; }
+.frame.bare .photo { opacity: 1; animation: settle .7s both; }
+@keyframes settle { from { opacity: 0; } }
+
+.page { padding: 0 max(1.3rem, env(safe-area-inset-right)) 0 max(1.3rem, env(safe-area-inset-left)); }
+.running, main, .tools { max-width: 37rem; margin-inline: auto; }
+
+@media (min-width: 56rem) {
+  body { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }
+  .plate { position: sticky; top: 0; height: 100dvh; }
+  .frame { height: 100%; }
+  .page { padding: 0 clamp(2rem, 5vw, 6rem); display: flex; flex-direction: column; }
+  .running, main, .tools { width: 100%; }
+  main { flex: 1; }
+}
+
+/* ---- The label on the plate -------------------------------------------------------- */
+
+/* A caption under the plate on a phone, and a herbarium label on it where there is room. */
+.label { padding: 0 1.3rem; font-size: .875rem; line-height: 1.32; }
+.label p { margin: 0; }
+.label .binomial { font-size: 1.1875rem; line-height: 1.3; float: left; }
+.label .tint { display: none; }
+.label .credit { color: var(--quiet); clear: both; overflow-wrap: anywhere; }
+.label button { float: right; line-height: 1.75; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.label button:hover { color: var(--bloom); }
+.swatches { display: flex; margin: 0 -1.3rem .45rem; padding: 0; list-style: none; }
+.swatches li { flex: 1; height: .35rem; }
+
+@media (min-width: 56rem) {
+  .label {
+    position: absolute; left: 1rem; bottom: 1rem; max-width: min(19.5rem, calc(100% - 2rem));
+    display: flex; flex-direction: column; align-items: flex-start; gap: .3rem;
+    padding: .85rem 1.05rem .8rem; background: var(--paper);
+    outline: 1px solid var(--rule); outline-offset: -5px;
+    font-size: .9375rem; transition: background-color .9s;
+  }
+  .label[hidden] { display: none; }
+  .label .binomial { line-height: 1.15; order: -1; }
+  .label .tint { display: block; }
+  .label button { order: 1; line-height: inherit; }
+  .swatches { gap: 3px; margin: .2rem 0 .1rem; align-self: stretch; }
+  .swatches li { height: .8rem; }
+}
+
+/* ---- The page ---------------------------------------------------------------------- */
+
+.running {
+  display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+  padding: 1rem 0 .5rem; border-bottom: 1px solid var(--rule);
+  font-size: .9375rem; color: var(--quiet); font-style: italic;
+}
+.running a { text-decoration: none; }
+#folio { font-style: normal; white-space: nowrap; }
+
+main { padding-bottom: 2.5rem; }
+main:focus { outline: 0; }
+h1 {
+  font: 700 clamp(2.35rem, 1.35rem + 3.6vw, 4.1rem)/1.02 var(--head);
+  letter-spacing: -.018em; margin: clamp(1.2rem, 3.6vw, 2.1rem) 0 .5rem; color: var(--bloom);
+  overflow-wrap: break-word; text-wrap: balance;
+}
+h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0; line-height: 1.25; color: var(--ink); }
+.latin { font-size: 1.1875rem; color: var(--quiet); margin: 0 0 1.5rem; }
+.lede { font-size: 1.375rem; line-height: 1.42; margin: 0 0 1.3rem; text-wrap: pretty; }
+.leaf > p { margin: 0 0 .95rem; text-wrap: pretty; hanging-punctuation: first last; }
+.run-in { font: 700 .845em/1 var(--head); margin-right: .12em; }
+
+.leaf { animation: turn .55s both; }
+@keyframes turn { from { opacity: 0; transform: translateY(.5rem); } }
+
+/* The receipt */
+.receipt { display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; margin: 1.7rem 0; padding: 1.1rem 0 1.05rem; border-block: 1px solid var(--rule); }
+.receipt .take { font-size: 4.6rem; line-height: .82; color: var(--bloom); grid-row: span 2; }
+.receipt ul { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.receipt li { display: flex; align-items: baseline; gap: .45rem; line-height: 1.42; }
+.receipt li > i { flex: 1; min-width: 1.4rem; border-bottom: 2px dotted var(--rule); transform: translateY(-.22em); }
+.receipt li > :last-child { white-space: nowrap; }
+.receipt abbr { text-decoration: none; cursor: help; }
+.receipt p { margin: .7rem 0 0; }
+@media (max-width: 30rem) { .receipt { column-gap: .75rem; } .receipt .take { font-size: 3.3rem; } }
+
+/* The testimonial */
+.witness { margin: 1.6rem 0 1.6rem; padding-left: clamp(1.1rem, 4vw, 2.6rem); }
+.witness p { font-size: 1.4375rem; line-height: 1.34; font-style: italic; margin: 0 0 .3rem; text-indent: -.42em; text-wrap: balance; }
+.witness footer { color: var(--quiet); }
+
+/* After the entry */
+.after { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1.0625rem; line-height: 1.45; }
+.after p { margin: 0 0 .75rem; }
+.after button { text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in oklab, currentColor 38%, transparent); }
+.after button:hover { color: var(--bloom); }
+.after .colophon { color: var(--quiet); font-size: 1rem; }
+
+/* ---- Only what is true -------------------------------------------------------------- */
+
+.leaf :is(p, h1, li, footer, .kind, .run-in, .take, .latin) { transition: color .7s; }
+.real { transition: color .7s, background-color .7s; }
+.sober .leaf :is(p, h1, li, footer, .kind, .run-in, .take, .latin) { color: color-mix(in oklab, var(--ink) 17%, var(--paper)); }
+.sober .leaf .receipt li > i { border-color: transparent; }
+.sober .leaf .real { color: var(--ink); }
+.sober .leaf h1 .real { color: var(--bloom); }
+
+/* ---- Tools -------------------------------------------------------------------------- */
+
+.tools {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: .4rem 1.5rem;
+  padding: .8rem 0 max(.8rem, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule);
+  font-size: 1.0625rem; line-height: 1.2; transition: background-color .9s;
+}
+.tools .open {
+  font: 700 1.0625rem/1 var(--head); padding: .82rem 1.15rem .86rem; margin-right: auto; white-space: nowrap;
+  background: var(--bloom); color: var(--paper); transition: background-color .9s;
+}
+.tools .open:hover { background: color-mix(in oklab, var(--bloom) 84%, var(--ink)); }
+.tools .open:active { transform: translateY(1px); }
+.tools .open[aria-disabled=true] { background: color-mix(in oklab, var(--bloom) 55%, var(--paper)); cursor: progress; }
+.tools button:not(.open) { padding: .5rem 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: color-mix(in oklab, currentColor 38%, transparent); }
+.tools button:not(.open):hover { color: var(--bloom); }
+.tools button[aria-pressed=true] { color: var(--bloom); text-decoration-color: currentColor; }
+@media (max-width: 30rem) {
+  .tools { gap: .95rem; font-size: .9375rem; line-height: 1.12; padding-top: .65rem; }
+  .tools .open { font-size: .9375rem; padding-inline: .85rem; }
+  .tools button:not(.open) { text-align: left; max-width: 5rem; }
+}
+
+/* ---- Title page and notices ---------------------------------------------------------- */
+
+.title-page h1 { font-size: clamp(2.5rem, 1.3rem + 4.8vw, 5rem); margin-top: clamp(1.4rem, 5vw, 5.5rem); }
+.title-page > p { font-size: 1.375rem; line-height: 1.4; max-width: 27rem; margin: 1.1rem 0 0; }
+.gather { list-style: none; margin: 2.2rem 0 0; padding: 0; max-width: 27rem; }
+.gather li { display: flex; align-items: baseline; gap: .45rem; color: var(--quiet); }
+.gather li > i { flex: 1; min-width: 1.4rem; border-bottom: 2px dotted var(--rule); transform: translateY(-.22em); }
+.gather li > :last-child { text-align: right; color: var(--ink); }
+.gather li.found > :last-child { animation: turn .4s both; }
+.notice button { text-decoration: underline; text-underline-offset: .18em; }
+
+/* ---- Your edition --------------------------------------------------------------------- */
+
+.edition {
+  width: min(36rem, calc(100vw - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); padding: 0; border: 0;
+  background: var(--paper); color: var(--ink);
+}
+.edition::backdrop { background: color-mix(in oklab, var(--ink) 45%, transparent); }
+@media (prefers-color-scheme: dark) { .edition { outline: 1px solid var(--rule); } .edition::backdrop { background: oklch(0 0 0 / .6); } }
+.edition .inside { padding: 1.5rem clamp(1.2rem, 4vw, 2rem) 1.6rem; }
+.edition h2 { font: 700 1.9rem/1.1 var(--head); letter-spacing: -.01em; margin: 0 0 .6rem; color: var(--bloom); }
+.edition p { margin: 0 0 .8rem; }
+.edition progress { display: block; width: 100%; height: .55rem; margin: 0 0 1rem; appearance: none; border: 0; background: var(--blank); }
+.edition progress::-webkit-progress-bar { background: var(--blank); }
+.edition progress::-webkit-progress-value { background: var(--bloom); }
+.edition progress::-moz-progress-bar { background: var(--bloom); }
+.edition ol { list-style: none; margin: 0 0 1.1rem; padding: .7rem 0; border-block: 1px solid var(--rule); max-height: 40dvh; overflow: auto; }
+.edition ol a { display: flex; gap: .45rem; align-items: baseline; text-decoration: none; }
+.edition ol a i { flex: 1; min-width: 1rem; border-bottom: 2px dotted var(--rule); transform: translateY(-.22em); }
+.edition ol a em { color: var(--quiet); }
+.edition .acts { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0; }
+.edition .acts button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.edition .acts button:hover { color: var(--bloom); }
+.edition .acts .close { margin-left: auto; }
+
+/* ---- Quieter, and on paper -------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  :root { --paper: #fff; --ink: #000; --quiet: #333; --bloom: #000; }
+  body { display: block; font-size: 11pt; }
+  .plate { position: relative; height: auto; break-inside: avoid; }
+  .frame { height: 9cm; }
+  .label { position: static; outline: 0; padding: .5rem 0; max-width: none; }
+  .label button { display: none; }
+  .tools, .after .see { display: none; }
+  .page { padding: 0; }
+}

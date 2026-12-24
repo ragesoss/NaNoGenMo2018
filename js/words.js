@@ -55,6 +55,9 @@
     return words.join(' ') + tail;
   }
 
+  // Some ideas are one of a kind: Tincture of Boredom, but Tincture of the Trolley Problem.
+  const unique = (idea) => /(?: (?:problem|paradox|rule|wall|ratio|principle|dilemma|effect|experiment|hypothesis|fallacy|illusion|school|razor|gun|cradle|aether|will|spirit)$)|^ship of| of the /i.test(idea) && !/^the |[’']s? |^(?:free|good) will$|^team spirit$/i.test(idea);
+
   // Complaints come singly (gout) or in numbers (corns), and a few only sound as if they did.
   const them = (label) => (/(?:[^sui]s|teeth|feet|lice)$/i.test(label) && !/(?:rabies|scabies|caries|etes|mumps|measles|shingles|rickets)$/i.test(label) ? 'them' : 'it');
 
@@ -322,5 +325,5 @@
     return best;
   }
 
-  book.words = { titleCase, capital, plural, them, article, place, genitive, meaning, roman, tasteful, werner };
+  book.words = { titleCase, capital, plural, them, article, unique, place, genitive, meaning, roman, tasteful, werner };
 })(globalThis.OrchidCures ||= {});

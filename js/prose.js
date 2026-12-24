@@ -12,7 +12,7 @@
 (function (book) {
   'use strict';
 
-  const { titleCase, named, capital, plural, them, article, unique, place, genitive, meaning, roman } = book.words;
+  const { titleCase, named, capital, plural, them, article, unique, place, upon, genitive, meaning, roman } = book.words;
 
   // A piece of text is an array of strings and marked spans, { text, real?, note?, em?, sign? }.
   // `say` builds one from a template literal, so that the prose below can be read as prose.
@@ -473,10 +473,10 @@
     (e) => say`Its friends call it ${e.common}.`,
   ];
   const HOME = [
-    (e) => e.range && e.plant.endemic && say`It grows in ${e.range} and nowhere else, so every genuine bottle has come a long way.`,
-    (e) => e.range && !e.plant.endemic && say`It grows in ${e.range}, where it is not taken for anything.`,
-    (e) => e.range && !e.plant.endemic && say`It grows in ${e.range}, and will not be hurried.`,
-    (e) => e.range && say`It grows in ${e.range}, and would like to go on doing so.`,
+    (e) => e.range && e.plant.endemic && say`It grows ${e.range} and nowhere else, so every genuine bottle has come a long way.`,
+    (e) => e.range && !e.plant.endemic && say`It grows ${e.range}, where it is not taken for anything.`,
+    (e) => e.range && !e.plant.endemic && say`It grows ${e.range}, and will not be hurried.`,
+    (e) => e.range && say`It grows ${e.range}, and would like to go on doing so.`,
     (e) => e.home && say`It is ${e.home}, where it is not taken for anything.`,
     (e) => e.home && say`It is ${e.home}, and every genuine bottle has come a long way.`,
     (e) => e.home && say`It is ${e.home}, and has not been consulted.`,
@@ -653,7 +653,7 @@
       year: plant.year && real(String(plant.year), plant.data, 'When this name was published, according to Wikidata'),
       author: plant.author && real(plant.author.label, plant.author.url, plant.author.desc),
       common: plant.common && [named(plant.common), real(titleCase(plant.common), plant.data, 'A common name, according to Wikidata')],
-      range: plant.range?.length ? series(plant.range.slice(0, 3).map((r) => real(place(r.label), plant.data, plant.endemic ? 'Endemic to, according to Wikidata' : 'Range, according to Wikidata')), plant.widespread) : null,
+      range: plant.range?.length ? [`${upon(plant.range.map((r) => r.label))} `, ...series(plant.range.slice(0, 3).map((r) => real(place(r.label), plant.data, plant.endemic ? 'Endemic to, according to Wikidata' : 'Range, according to Wikidata')), plant.widespread)] : null,
       home: plant.home && real(plant.home.text, plant.home.url, 'According to Wikipedia'),
       status: plant.status && real(plant.status.label.toLowerCase().replace(/ (?:status|species)$/, ''), plant.status.url, 'Conservation status, according to Wikidata'),
       colour: shade(bloom), colour2: shade(colours?.all.find((c) => c.name !== bloom.name)),

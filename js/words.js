@@ -66,7 +66,10 @@
   const unique = (idea) => /(?: (?:problem|paradox|rule|wall|ratio|principle|dilemma|effect|experiment|hypothesis|fallacy|illusion|school|razor|gun|cradle|aether|will|spirit)$)|^ship of| of the /i.test(idea) && !/^the |[’']s? |^(?:free|good) will$|^team spirit$/i.test(idea);
 
   // Complaints come singly (gout) or in numbers (corns), and a few only sound as if they did.
-  const them = (label) => (/(?:[^sui]s|teeth|feet|lice)$/i.test(label) && !/(?:rabies|scabies|caries|etes|mumps|measles|shingles|rickets)$/i.test(label) ? 'them' : 'it');
+  const them = (label) => {
+    const head = label.replace(/ (?:of|in|on|to|from|with|by) .*$/i, '');
+    return /(?:[^sui]s|teeth|feet|lice)$/i.test(head) && !/(?:rabies|scabies|caries|etes|mumps|measles|shingles|rickets)$/i.test(head) ? 'them' : 'it';
+  };
 
   function article(phrase) {
     const w = phrase.toLowerCase().replace(/^[^\p{L}]+/u, '');
@@ -75,9 +78,10 @@
     return /^[aeiou]/.test(w) ? 'an' : 'a';
   }
 
-  const THE = /^(?:Philippines|Netherlands|Bahamas|Gambia|Maldives|Comoros|Andes|Alps|Pyrenees|Himalayas?|Caucasus|Amazon|Congo|Guianas|Balkans|Azores|Seychelles|Caribbean|Mediterranean|United .+|.+ (?:Islands|Republic|Mountains|Peninsula|Kingdom|States|Basin|Archipelago|Region|Provinces?|Coast)|(?:Republic|Democratic|People’s|People's|Kingdom|Commonwealth|State|Union) .+)$/;
+  const THE = /^(?:Philippines|Netherlands|Bahamas|Gambia|Maldives|Comoros|Andes|Alps|Pyrenees|Amazon|Congo|Guianas|Balkans|Azores|Seychelles|Caribbean|Mediterranean|Cerrado|Caatinga|Pampas?|Pantanal|Levant|Free State|West Indies|(?:Middle|Near|Far) East|(?:Eastern|Western|Northern) Cape|(?:.+ )?(?:Himalayas?|Caucasus|Antilles)|Isle of .+|United .+|.+ (?:Islands|Republic|Mountains|Peninsula|Kingdom|States|Basin|Archipelago|Region|Provinces?|Coast|Forest|Rainforest|District|Territory|Plateau|Valley|Highlands|Subcontinent|subcontinent)|(?:Republic|Democratic|People’s|People's|Kingdom|Commonwealth|State|Union) .+)$/;
   const place = (label) => (THE.test(label) ? `the ${label}` : label);
-
+  // In Taiwan, but on Taiwan Island.
+  const upon = (labels) => (labels.every((label) => /^(?:Isle|Mount) |(?:Island|Peninsula|Plateau)$/.test(label)) ? 'on' : 'in');
 
   // ---- Latin -------------------------------------------------------------------------
 
@@ -333,5 +337,5 @@
     return best;
   }
 
-  book.words = { titleCase, named, capital, plural, them, article, unique, place, genitive, meaning, roman, tasteful, werner };
+  book.words = { titleCase, named, capital, plural, them, article, unique, place, upon, genitive, meaning, roman, tasteful, werner };
 })(globalThis.OrchidCures ||= {});

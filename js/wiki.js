@@ -141,20 +141,29 @@
   // Wikidata knows where some orchids are endemic, but is patchy about the rest. Wikipedia
   // usually says in its first few sentences, and in much the same words each time.
   const HABITAT = [
-    [/\b(?:endemic|restricted|confined) to ((?:[^.;()\n]|\.(?=\S)){3,140})/i, 'endemic to '],
-    [/\bnative to ((?:[^.;()\n]|\.(?=\S)){3,140})/i, 'native to '],
-    [/\b(?:found|occurs?|occurring|grows?|growing|widespread|common|distributed) (?:and common |and widespread |only |mainly |mostly |naturally |wild )?(in|from|across|throughout|over) ((?:[^.;()\n]|\.(?=\S)){3,140})/i, 'found '],
+    [/\b(?:endemic|restricted|confined) (?:only )?to ((?:[^.;:()\n]|\.(?=\S)){3,220})/i, 'endemic to '],
+    [/\b(?:only known|known only) from ((?:[^.;:()\n]|\.(?=\S)){3,220})/i, 'known only from '],
+    [/\bnative (?:only )?to ((?:[^.;:()\n]|\.(?=\S)){3,220})/i, 'native to '],
+    [/\b(?:found|occurs?|occurring|grows?|growing|widespread|common|distributed|distribution|ranging) (?:and common |and widespread |only |mainly |mostly |naturally |wild )?(in|from|across|throughout|over) ((?:[^.;:()\n]|\.(?=\S)){3,220})/i, 'found '],
   ];
+  // Wikipedia now and then forgets the last “and”. Four names in a row are a list, though
+  // three may be a town, its island and its country.
+  function listed(where) {
+    const names = where.split(', ');
+    if (/ (?:and|or) /.test(where) || (names.length < 4 && !/\b(?:Europe|Asia|Africa|America), /.test(where))) return where;
+    return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  }
   function habitat(text) {
     for (const [pattern, lead] of HABITAT) {
-      const found = text.replace(/\s+/g, ' ').match(pattern);
+      const found = text.replace(/ ?\([^()]*\)/g, '').replace(/\s+/g, ' ').match(pattern);
       if (!found) continue;
-      const where = found.slice(1).join(' ')
-        .replace(/,? (?:where|which|that|and (?:is|was|has|it|its|can|grows|occurs|flowers)|with|but|at (?:an? )?(?:elevations?|altitudes?|heights?)|growing|usually|often|it|its|having|on trees|as an?)\b.*$/i, '')
+      let where = found.slice(1).join(' ')
+        .replace(/,? (?:where|which|that|and (?:is|was|has|it|its|can|grows|occurs|flowers|for|the (?:only|range))|with|but|at (?:an? )?(?:elevations?|altitudes?|heights?)|above|below|growing|found|occurring|such as|the (?:only|range)|usually|often|it|its|having|on trees|as an?)\b.*$/i, '')
         .replace(/[\s,–-]+$/, '');
+      if (where.length > 110) where = where.replace(/,? (?:including|extending) .*$/, '');
       // A place has a capital letter, and is neither a year nor a flowering season.
       if (where.length < 4 || where.length > 110 || !/\p{Lu}/u.test(where) || /^(?:in |from )?(?:the )?\d|(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/.test(where)) continue;
-      return lead + where;
+      return lead + listed(where);
     }
     return null;
   }

@@ -284,10 +284,11 @@
   const SOLEMN = /oma\b|syndrome|disease|disorder|infect|infest|deficien|deform|anomal|dysplas|dystroph|necro|ulcer|cyst|abscess|lesion|bleed|ha?emorrh|o?edema|fractur|poison|hypo|hyper|apno?ea|whooping|sleeping sickness|loss of|cluster|social|infan|newborn|neonat|child|juvenile|p(?:a)?ediatric|congenital|pregnan|matern|senile/i;
   const VEINS = {
     virtue: {
-      // Concepts; philosophers’ concepts, paradoxes and thought experiments; biases and
-      // moral qualities; virtues, vices and sins; discarded theories, superpowers and
-      // substances that turned out not to exist; schools of philosophy and figures of speech.
-      queries: ['haswbstatement:P31=Q151885', 'haswbstatement:P31=Q33104279|P31=Q483372|P31=Q147027', 'haswbstatement:P31=Q1127759|P31=Q31172650|P31=Q96634632',
+      // Feelings, states of mind and traits of character; plot devices; philosophers’ concepts,
+      // paradoxes and thought experiments; biases and moral qualities; virtues, vices and
+      // sins; discarded theories, superpowers and substances that turned out not to exist;
+      // schools of philosophy and figures of speech.
+      queries: ['haswbstatement:P279=Q141797905|P31=Q9415|P279=Q9415|P31=Q3968640|P31=Q2393196|P279=Q2393196', 'haswbstatement:P31=Q841154|P279=Q841154', 'haswbstatement:P31=Q33104279|P31=Q483372|P31=Q147027', 'haswbstatement:P31=Q1127759|P31=Q31172650|P31=Q96634632',
         'haswbstatement:P31=Q157811|P31=Q1411242|P31=Q166502|P31=Q60227', 'haswbstatement:P31=Q4115113|P31=Q1047698|P31=Q120999346', 'haswbstatement:P31=Q12765852|P31=Q182545'],
       suits: (label) => short(label, 4) && !/^(?:list|history|outline|index|theory|types?) /i.test(label),
       // Anybody can add an idea to Wikidata, and some people add their own slogans. An article
@@ -296,9 +297,10 @@
       sift: 50,
     },
     trade: {
-      // Professions and occupations; those that have died out; the circus and the band.
+      // Professions and occupations; those that have died out; the circus and the band. One
+      // word with a capital is nearly always German, and means nothing to an English reader.
       queries: ['haswbstatement:P31=Q28640|P31=Q12737077', 'haswbstatement:P31=Q16335296', 'haswbstatement:P31=Q103810966|P31=Q66715801'],
-      suits: (label) => short(label, 4) && /(?:[eo]r|ist|ian|eer|man|woman|smith|wright|ess|herd|maid|clerk|cook|scribe|guide|guard|pilot|judge|nurse|page|squire|monk|nun|knight|sweep|agent|steward|advocate|priest|mate|druid|augur|valet|cadet|herald|scout|bard|gogue|maiden|publican|vigilante|pickpocket|notary|apothecary|secretary)$/i.test(label.replace(/ (?:of|in|to|for|at|from|on|with|de|du|des) .*$/i, '')),
+      suits: (label) => short(label, 4) && !/^\p{Lu}\S*$/u.test(label) && !/^(?:fe)?male |^woman /i.test(label) && /(?:[eo]r|ist|ian|eer|man|woman|smith|wright|ess|herd|maid|clerk|cook|scribe|guide|guard|pilot|judge|nurse|page|squire|monk|nun|knight|sweep|agent|steward|advocate|priest|mate|druid|augur|valet|cadet|herald|scout|bard|gogue|maiden|publican|vigilante|pickpocket|notary|apothecary|secretary)$/i.test(label.replace(/ (?:of|in|to|for|at|from|on|with|de|du|des) .*$/i, '')),
       sift: 50,
     },
     malady: {

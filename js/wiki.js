@@ -128,7 +128,7 @@
       wikipedia: item.sitelinks?.enwiki?.title,
       photo: pictures.find((file) => !BOOK.test(file)) || pictures[0],
       year: Number(qualifier('P574')[0]?.time.slice(1, 5)) || null,
-      common: typeset(values(item, 'P1843').find((v) => v.language === 'en')?.text || ''),
+      common: typeset((values(item, 'P1843').find((v) => v.language === 'en')?.text || '').replace(/\s*\([^)]*\)$/, '')),
       endemic: endemic.length > 0,
       ids: {
         author: qualifier('P405')[0]?.id,

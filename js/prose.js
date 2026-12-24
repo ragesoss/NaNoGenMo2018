@@ -12,7 +12,7 @@
 (function (book) {
   'use strict';
 
-  const { titleCase, capital, plural, them, article, unique, place, genitive, meaning, roman } = book.words;
+  const { titleCase, named, capital, plural, them, article, unique, place, genitive, meaning, roman } = book.words;
 
   // A piece of text is an array of strings and marked spans, { text, real?, note?, em?, sign? }.
   // `say` builds one from a template literal, so that the prose below can be read as prose.
@@ -468,9 +468,9 @@
       (e) => say`The second half of the name is a place, and not, as many patients supposed, an instruction.`],
   };
   const COMMON = [
-    (e) => say`Gardeners call it the ${e.common}, and leave it at that.`,
-    (e) => say`It is also called the ${e.common}, mostly by people who have not had to swallow it.`,
-    (e) => say`Its friends call it the ${e.common}.`,
+    (e) => say`Gardeners call it ${e.common}, and leave it at that.`,
+    (e) => say`It is also called ${e.common}, mostly by people who have not had to swallow it.`,
+    (e) => say`Its friends call it ${e.common}.`,
   ];
   const HOME = [
     (e) => e.range && e.plant.endemic && say`It grows in ${e.range} and nowhere else, so every genuine bottle has come a long way.`,
@@ -652,7 +652,7 @@
       epithet: { ...real(capital(epithet), plant.url), em: true }, gloss: sense?.gloss && real(sense.gloss, LATIN, 'Botanical Latin, or Greek'),
       year: plant.year && real(String(plant.year), plant.data, 'When this name was published, according to Wikidata'),
       author: plant.author && real(plant.author.label, plant.author.url, plant.author.desc),
-      common: plant.common && real(titleCase(plant.common), plant.data, 'A common name, according to Wikidata'),
+      common: plant.common && [named(plant.common), real(titleCase(plant.common), plant.data, 'A common name, according to Wikidata')],
       range: plant.range?.length ? series(plant.range.slice(0, 3).map((r) => real(place(r.label), plant.data, plant.endemic ? 'Endemic to, according to Wikidata' : 'Range, according to Wikidata')), plant.widespread) : null,
       home: plant.home && real(plant.home.text, plant.home.url, 'According to Wikipedia'),
       status: plant.status && real(plant.status.label.toLowerCase().replace(/ (?:status|species)$/, ''), plant.status.url, 'Conservation status, according to Wikidata'),

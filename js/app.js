@@ -245,7 +245,7 @@
       el('div.after', {},
         el('p.see', {}, el('span.run-in', {}, 'See also.'), ' ',
           genus ? [again({ genus }, 'Other remedies from ', el('em', {}, genus.name)), ' · '] : null,
-          again({ virtue: virtue.id }, `Other uses of ${words.titleCase(virtue.label)}`), ' · ',
+          again({ virtue: virtue.id }, `Other uses of ${words.unique(virtue.label) ? 'the ' : ''}${words.titleCase(virtue.label)}`), ' · ',
           again({ malady: malady.id }, `Other cures for ${malady.label}`), ' · ',
           again({ trade: trade.id }, `Other habits of ${words.plural(trade.label)}`)),
         el('p.colophon', {}, `This entry was written when you opened it, and ${share(entry)} of it is true. The orchid, the idea, the trade and the complaints come from `,

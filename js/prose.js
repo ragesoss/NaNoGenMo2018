@@ -12,7 +12,7 @@
 (function (book) {
   'use strict';
 
-  const { titleCase, capital, plural, them, article, place, genitive, meaning, roman } = book.words;
+  const { titleCase, capital, plural, them, article, unique, place, genitive, meaning, roman } = book.words;
 
   // A piece of text is an array of strings and marked spans, { text, real?, note?, em?, sign? }.
   // `say` builds one from a template literal, so that the prose below can be read as prose.
@@ -736,8 +736,7 @@
       ['plant', 'history', 'witness', 'receipt', 'making', 'action', 'trial', 'cautions', 'substitutes'],
     ]).filter((k) => k !== skip && (k !== 'substitutes' || threatened || luck('substitutes').odds(0.4)) && (k !== 'plant' || facts.length));
 
-    // Some ideas are one of a kind: Tincture of Boredom, but Tincture of the Trolley Problem.
-    const the = / (?:of|against)$/.test(form.name) && /(?: (?:problem|paradox|rule|wall|ratio|principle|dilemma|effect|experiment|hypothesis|fallacy|illusion|school|razor|gun|cradle|aether|will|spirit)$)|^ship of| of the /i.test(virtue.label) && !/^the |[’']s? /i.test(virtue.label) ? ' the' : '';
+    const the = / (?:of|against)$/.test(form.name) && unique(virtue.label) ? ' the' : '';
     const entry = {
       title: say`${form.name + the} ${e.V}`,
       latin: `${form.latin} ${genitive(plant.name)}`,

@@ -190,7 +190,7 @@
       (e) => say`Distil once for strength and once for safety. The two cancel, and the bottle should be labelled to say so.`] },
   };
 
-  const TREATED = ['bruised', 'sliced', 'picked dry', 'well washed', 'cut small', 'picked before noon', 'picked in a temper', 'freshly dug', 'chosen with care', 'chosen without care'];
+  const TREATED = ['bruised', 'sliced', 'picked dry', 'well washed', 'cut small', 'picked before noon', 'picked in a temper', 'counted twice', 'chosen with care', 'chosen without care'];
 
   // Most of these were once on real druggists’ shelves.
   const ADJUNCTS = [

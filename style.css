@@ -80,14 +80,14 @@ a:hover { color: var(--bloom); text-decoration-color: currentColor; }
 /* ---- The label on the plate -------------------------------------------------------- */
 
 /* A caption under the plate on a phone, and a herbarium label on it where there is room. */
-.label { padding: 0 1.3rem; font-size: .875rem; line-height: 1.32; }
+.label { position: relative; padding: .8rem max(1.3rem, (100% - 37rem) / 2) 0; font-size: .875rem; line-height: 1.32; overflow-wrap: anywhere; }
 .label p { margin: 0; }
 .label .binomial { font-size: 1.1875rem; line-height: 1.3; float: left; }
 .label .tint { display: none; }
-.label .credit { color: var(--quiet); clear: both; overflow-wrap: anywhere; }
+.label .credit { color: var(--quiet); clear: both; }
 .label button { float: right; line-height: 1.75; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .label button:hover { color: var(--bloom); }
-.swatches { display: flex; margin: 0 -1.3rem .45rem; padding: 0; list-style: none; }
+.swatches { position: absolute; top: 0; left: 0; right: 0; display: flex; margin: 0; padding: 0; list-style: none; }
 .swatches li { flex: 1; height: .35rem; }
 
 @media (min-width: 56rem) {
@@ -102,7 +102,7 @@ a:hover { color: var(--bloom); text-decoration-color: currentColor; }
   .label .binomial { line-height: 1.15; order: -1; }
   .label .tint { display: block; }
   .label button { order: 1; line-height: inherit; }
-  .swatches { gap: 3px; margin: .2rem 0 .1rem; align-self: stretch; }
+  .swatches { position: static; gap: 3px; margin: .2rem 0 .1rem; align-self: stretch; }
   .swatches li { height: .8rem; }
 }
 
@@ -111,12 +111,12 @@ a:hover { color: var(--bloom); text-decoration-color: currentColor; }
 .running {
   display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
   padding: 1rem 0 .5rem; border-bottom: 1px solid var(--rule);
-  font-size: .9375rem; color: var(--quiet); font-style: italic;
+  font-size: clamp(.8rem, 4vw, .9375rem); color: var(--quiet); font-style: italic;
 }
 .running a { text-decoration: none; }
 #folio { font-style: normal; white-space: nowrap; }
 
-main { padding-bottom: 2.5rem; }
+main { padding-bottom: 2.5rem; overflow-wrap: anywhere; }
 main:focus { outline: 0; }
 h1 {
   font: 700 clamp(2.35rem, 1.35rem + 3.6vw, 4.1rem)/1.02 var(--head);
@@ -186,6 +186,10 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
   .tools .open { font-size: .9375rem; padding-inline: .85rem; }
   .tools button:not(.open) { text-align: left; max-width: 5rem; }
 }
+@media (max-width: 22rem) {
+  .tools { gap: .7rem; font-size: .875rem; }
+  .tools .open { font-size: .8125rem; padding-inline: .65rem; }
+}
 
 /* ---- Title page and notices ---------------------------------------------------------- */
 
@@ -229,11 +233,14 @@ h1 .kind { display: block; font-size: .43em; font-weight: 500; letter-spacing: 0
 }
 @media print {
   :root { --paper: #fff; --ink: #000; --quiet: #333; --bloom: #000; }
-  body { display: block; font-size: 11pt; }
-  .plate { position: relative; height: auto; break-inside: avoid; }
-  .frame { height: 9cm; }
-  .label { position: static; outline: 0; padding: .5rem 0; max-width: none; }
-  .label button { display: none; }
-  .tools, .after .see { display: none; }
-  .page { padding: 0; }
+  body { display: block; font-size: 10.5pt; }
+  .plate { position: static; float: right; width: 7cm; height: auto; margin: 0 0 .4cm .8cm; }
+  .frame { height: 9.6cm; background: none; }
+  .frame canvas { object-fit: contain; object-position: top right; }
+  .label { position: static; display: block; max-width: none; padding: .2cm 0 0; outline: 0; font-size: 8.5pt; }
+  .label .binomial { float: none; }
+  .label button, .swatches, .tools, .after .see { display: none; }
+  .page { display: block; padding: 0; }
+  .running, main { max-width: none; }
+  .receipt, .witness { break-inside: avoid; }
 }

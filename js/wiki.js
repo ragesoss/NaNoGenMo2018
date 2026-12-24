@@ -206,9 +206,11 @@
   const fresh = (id) => !recent.includes(id);
   function remember(id) { recent.push(id); if (recent.length > 120) recent.shift(); return id; }
 
-  async function search(query, more = {}) {
-    const { query: found } = await ask(WIKIDATA, { action: 'query', list: 'search', srsearch: query, srnamespace: '0', srsort: 'random', srlimit: '50', srprop: '', srinfo: '', ...more }, 2);
-    return (found?.search || []).map((hit) => hit.title);
+  // Up to `most` items at random from those that match. The snippet is a jumble of the names
+  // and descriptions of an item in every language, one to a line.
+  async function search(query, most) {
+    const { query: found } = await ask(WIKIDATA, { action: 'query', list: 'search', srsearch: query, srnamespace: '0', srsort: 'random', srlimit: most, srprop: 'snippet', srinfo: '' }, 2);
+    return found?.search || [];
   }
 
   // Bigger genera come up more often, though not in proportion: otherwise every other page
@@ -221,8 +223,7 @@
   // Ask Wikidata for things whose parent is the genus, whose rank is species, and which have
   // a picture.
   async function fromWikidata({ id }) {
-    const { query } = await ask(WIKIDATA, { action: 'query', generator: 'search', gsrsearch: `haswbstatement:P171=${id} haswbstatement:P105=Q7432`, gsrnamespace: '0', gsrsort: 'random', gsrlimit: '50', prop: 'pageimages', piprop: 'name', pilimit: '50' }, 2);
-    return (query?.pages || []).filter((p) => p.pageimage).map((p) => p.title);
+    return (await search(`haswbstatement:P171=${id} haswbstatement:P105=Q7432 haswbstatement:P18`, 50)).map((hit) => hit.title);
   }
   // Or look through the genus’s drawer at Commons, where most species with a photograph
   // have a category and many of those know their Wikidata item.
@@ -248,8 +249,8 @@
     return remember(any(almanac.orchids.filter(({ id }) => fresh(id)).concat(almanac.orchids[0])).id);
   }
 
-  // Ideas, trades and complaints come from a deck, half dealt from Wikidata at random and
-  // half from the almanac, so that a run of dull luck never lasts long.
+  // Ideas, trades and complaints are dealt from a deck: half drawn at random from Wikidata
+  // and half from the almanac, so that a run of dull luck never lasts long.
   const short = (label, words) => label.length <= 36 && label.split(/\s+/).length <= words && /^[\p{L}\p{M}’'\- ]+$/u.test(label);
   const VEINS = {
     virtue: {
@@ -259,44 +260,51 @@
       queries: ['haswbstatement:P31=Q151885', 'haswbstatement:P31=Q33104279|P31=Q483372|P31=Q147027', 'haswbstatement:P31=Q1127759|P31=Q31172650|P31=Q96634632',
         'haswbstatement:P31=Q157811|P31=Q1411242|P31=Q166502|P31=Q60227', 'haswbstatement:P31=Q4115113|P31=Q1047698|P31=Q120999346', 'haswbstatement:P31=Q12765852|P31=Q182545'],
       suits: (label) => short(label, 4) && !/^(?:list|history|outline|index|theory|types?) /i.test(label),
+      // Anybody can add an idea to Wikidata, and some people add their own slogans. An article
+      // in the English Wikipedia is a fair sign that somebody else has heard of it.
+      famous: true,
+      sift: 50,
     },
     trade: {
       // Professions and occupations; those that have died out; the circus and the band.
       queries: ['haswbstatement:P31=Q28640|P31=Q12737077', 'haswbstatement:P31=Q16335296', 'haswbstatement:P31=Q103810966|P31=Q66715801'],
-      suits: (label) => short(label, 4) && /(?:[eo]r|ist|ian|eer|man|woman|smith|wright|ess|herd|maid|clerk|cook|scribe|guide|guard|pilot|judge|nurse|page|squire|monk|nun|knight|sweep|agent|steward|advocate|priest|mate|druid|augur|valet|cadet|herald|scout|notary|apothecary|secretary|missionary)$/i.test(label.replace(/ (?:of|in|to|for|at|from|on|with|de|du|des) .*$/i, '')),
+      suits: (label) => short(label, 4) && /(?:[eo]r|ist|ian|eer|man|woman|smith|wright|ess|herd|maid|clerk|cook|scribe|guide|guard|pilot|judge|nurse|page|squire|monk|nun|knight|sweep|agent|steward|advocate|priest|mate|druid|augur|valet|cadet|herald|scout|bard|gogue|maiden|publican|vigilante|pickpocket|notary|apothecary|secretary)$/i.test(label.replace(/ (?:of|in|to|for|at|from|on|with|de|du|des) .*$/i, '')),
+      sift: 50,
     },
     malady: {
-      // Diseases; symptoms; phobias; and trouble with the skin. Most diseases are no joke,
-      // so this asks for the sort that might come up in conversation.
-      queries: ['haswbstatement:P31=Q112193867', 'haswbstatement:P31=Q112965645', 'haswbstatement:P31=Q175854|P31=Q2015728', 'haswbstatement:P31=Q949302|P31=Q2057971'],
-      suits: (label) => short(label, 4) && !/whooping|sleeping sickness|loss of/i.test(label) && /phobia|gout|itch|rash|cough|sneez|hiccup|snor|yawn|blush|cramp|(?:head|tooth|ear|back|belly|stomach)\s?ache|wart|corns?\b|callus|nail|hair|tongue|tooth|teeth|eyelid|eyelash|elbow|knee|\btoe|foot|heel|thumb|finger|wrist|vertigo|dizz|insomn|sleep|hoarse|catarrh|colic|flatul|squint|freckl|dandruff|(?:heart|sun|wind|razor)\s?burn|chilblain|blister|hives|urticaria|eczema|rhinitis|dermatitis|pharyngitis|laryngitis|bursitis|blepharitis|jet lag|(?:motion|sea|car|air|space|travel|altitude|mountain|simulator) ?sickness|pallor|\btics?\b|stiff|\bdry /i.test(label),
+      // Diseases, symptoms and trouble with the skin; phobias. Most diseases are no joke, so
+      // this looks through a great many for the sort that might come up in conversation.
+      queries: ['haswbstatement:P31=Q112193867|P31=Q112965645|P31=Q949302|P31=Q2057971', 'haswbstatement:P31=Q112193867|P31=Q112965645|P31=Q949302|P31=Q2057971', 'haswbstatement:P31=Q175854|P31=Q2015728'],
+      suits: (label) => short(label, 4) && !/whooping|sleeping sickness|apno?ea|loss of|cluster|social/i.test(label) && /phobia|^fear of |gout|itch|rash|cough|sneez|hiccup|snor|yawn|blush|cramp|(?:head|tooth|ear|back|belly|stomach)\s?ache|wart|corns?\b|callus|nail|hair|tongue|tooth|teeth|eyelid|eyelash|elbow|knee|\btoe|foot|heel|thumb|finger|wrist|vertigo|dizz|insomn|sleep|hoarse|catarrh|colic|flatul|squint|freckl|dandruff|(?:heart|sun|wind|razor)\s?burn|chilblain|blister|hives|urticaria|eczema|rhinitis|dermatitis|pharyngitis|laryngitis|bursitis|blepharitis|jet lag|(?:motion|sea|car|air|space|travel|altitude|mountain|simulator) ?sickness|pallor|\btics?\b|\bdry /i.test(label),
+      sift: 500,
     },
   };
 
-  const decks = { virtue: null, trade: null, malady: null };
-  function deck(kind) {
-    decks[kind] ||= shuffleDeck(kind).catch(() => shuffle(almanac[kind]));
-    return decks[kind];
-  }
-  async function shuffleDeck(kind) {
-    const { queries, suits } = VEINS[kind];
-    const found = await items(await search(any(queries)));
-    const live = [...found.values()]
+  async function shuffled(kind) {
+    const { queries, suits, famous, sift } = VEINS[kind];
+    const hits = await search(`${any(queries)} haslabel:en hasdescription:en`, sift);
+    const likely = hits.filter((hit) => (hit.snippet || '').split('\n').some(suits)).slice(0, 50);
+    const found = likely.length ? await items(likely.map((hit) => hit.title), 'labels|descriptions|sitelinks') : new Map();
+    const live = [...found.values()].filter((item) => !famous || item.sitelinks?.enwiki)
       .map((item) => ({ id: item.id, label: thing(item).label, desc: term(item.descriptions) }))
-      .filter(({ label, desc }) => label && suits(label) && tasteful(label, desc));
-    const kept = shuffle(almanac[kind]).slice(0, Math.max(8, live.length));
-    return shuffle([...live, ...kept]);
+      .filter(({ label, desc }) => label && suits(label) && tasteful(label, desc))
+      .slice(0, 12);
+    return shuffle([...live, ...shuffle(almanac[kind]).slice(0, Math.max(8, live.length))]);
   }
-  async function deal(kind) {
-    for (let turn = 0; turn < 3; turn++) {
-      const cards = await deck(kind);
-      while (cards.length) {
-        const card = cards.pop();
-        if (fresh(card.id)) { remember(card.id); return card; }
-      }
-      decks[kind] = null;
+
+  // Nobody waits for the shuffling. Cards are dealt from whatever is in hand, and failing
+  // that from the almanac, while the deck is made up again in the background.
+  const decks = { virtue: [], trade: [], malady: [] };
+  const shuffling = {};
+  function deal(kind) {
+    if (decks[kind].length < 6) {
+      shuffling[kind] ||= shuffled(kind).then((cards) => { decks[kind].unshift(...cards); }, () => {}).then(() => { shuffling[kind] = null; });
     }
-    return any(almanac[kind]);
+    let card;
+    do card = decks[kind].pop(); while (card && !fresh(card.id));
+    card ||= any(almanac[kind].filter(({ id }) => fresh(id))) || any(almanac[kind]);
+    remember(card.id);
+    return card;
   }
 
   // Choose the five ingredients of an entry. Anything in `held` is kept, and the rest is
@@ -310,7 +318,7 @@
       get('malady', () => deal('malady')),
     ]);
     let other;
-    do other = (await deal('malady')).id; while (other === malady);
+    do other = deal('malady').id; while (other === malady);
     return { orchid: plant, virtue, trade, malady, other };
   }
 

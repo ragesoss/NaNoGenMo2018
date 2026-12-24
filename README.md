@@ -2,6 +2,8 @@
 
 A book of remedies that writes itself a page at a time. Each page takes a real orchid, a real idea, a real trade and a real complaint from Wikidata, finds a picture of the orchid at Wikimedia Commons, cuts it into triangles, and works out what the resulting medicine is for.
 
+Read it at **[satyrion.ragesoss.com](https://satyrion.ragesoss.com/)**. Satyrion is an old name for an orchid that the Romans took as an aphrodisiac, so that is one orchid cure this book did not have to make up.
+
 ![Syrup of Bureaucracy: an orchid cut in triangles on the left, and the remedy made from it on the right](docs/entry.jpg)
 
 > **Syrup of Bureaucracy.** A thin, cloudy liquor of Red Lilac Purple, smelling of pencil shavings. It is made from the cuticle of *Bletilla striata* by magnetic separation, and is given for hiccups, which it removes to whoever is standing nearest.
@@ -10,7 +12,7 @@ A book of remedies that writes itself a page at a time. Each page takes a real o
 
 Open `index.html` in a recent browser. There is nothing to install or build, no server and no key, but it does need the internet, because nothing is stored: every entry is fetched and written when you ask for it.
 
-To put it on the web, turn on GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `/ (root)`).
+The copy on the web is published by GitHub Pages from the root of `master`, so a change made there is live within a few minutes. Its address is kept in `CNAME`.
 
 - **Open at random** (or `→`) turns to a new entry. The next one is got ready while you read, but no page turns by itself. The small title at the top of each page leads back to the front.
 - **Only what is true** (or `t`) fades out everything invented and shows the original picture instead of the engraving. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.

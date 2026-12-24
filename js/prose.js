@@ -765,7 +765,9 @@
 
   // The same entry as Markdown, laid out much as the 2018 book was.
   // What was done with a picture decides how to thank whoever made it.
-  const thanks = (photo) => ({ engraved: 'Already engraved, by', pressed: 'Already pressed, by', found: 'Hung as found. Picture by' })[photo.hung] || 'After a picture by';
+  const thanks = (photo) => (photo.by.sent
+    ? { engraved: 'Already engraved. Sent in by', pressed: 'Already pressed. Sent in by', found: 'Hung as found. Sent in by' }[photo.hung] || 'After a picture sent in by'
+    : { engraved: 'Already engraved, by', pressed: 'Already pressed, by', found: 'Hung as found. Picture by' }[photo.hung] || 'After a picture by');
 
   function markdown(entry, photo) {
     const inline = (piece) => [piece].flat(9).map((s) => (typeof s === 'string' ? s : s.em ? `*${s.text}*` : s.text)).join('');

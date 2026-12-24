@@ -196,11 +196,14 @@
   async function photograph(file) {
     const { query } = await ask(COMMONS, {
       action: 'query', prop: 'imageinfo|pageimages', titles: `File:${file}`, redirects: '1',
-      iiprop: 'url|size|extmetadata', iiurlwidth: '960', piprop: 'thumbnail', pithumbsize: '500', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|Categories', iiextmetadatalanguage: 'en',
+      iiprop: 'url|size|user|extmetadata', iiurlwidth: '960', piprop: 'thumbnail', pithumbsize: '500', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|Categories', iiextmetadatalanguage: 'en',
     });
     const info = query.pages[0]?.imageinfo?.[0];
     if (!info) throw new Error('no such photograph');
-    const about = info.extmetadata || {};
+    const about = info.extmetadata || {}, by = credit(about.Artist?.value);
+    // A few old files name nobody where a machine can find it. Whoever sent the picture in,
+    // robots excepted, is at least on record.
+    if (!by.text && info.user && !/bot\b/i.test(info.user)) Object.assign(by, { text: info.user, url: `https://commons.wikimedia.org/wiki/User:${encodeURIComponent(info.user.replace(/ /g, '_'))}`, sent: true });
     // Commons asks to be sent for pictures in one of its usual sizes, and not for originals.
     // A picture too small for the first size is had in the second, and only then as it is.
     const usual = info.width > 960 ? info.thumburl : query.pages[0].thumbnail?.source, whole = info.thumburl || info.url;
@@ -209,7 +212,7 @@
     return {
       old: /herbari|\b(?:holo|iso|lecto|syn)types?\b/i.test(filed) ? 'pressed' : /botanical (?:illustration|magazine)|engraving|lithograph/i.test(filed) || year?.[0] < 1930 ? 'engraved' : null,
       img, open, page: web(info.descriptionurl), thumb: web(src),
-      by: credit(about.Artist?.value),
+      by,
       licence: about.LicenseShortName && { text: credit(about.LicenseShortName.value).text.replace(/^Public domain$/, 'public domain'), url: web(about.LicenseUrl?.value) },
     };
   }

@@ -632,7 +632,7 @@
 
     const thing = (x, text) => real(text, x.url, x.desc ? `${x.label}: ${x.desc}` : x.label);
     const quoted = (x) => x.desc && real(x.desc, x.data, 'Wikidata’s own description');
-    const shade = (c) => (c ? real(c.name, NOMENCLATURE, 'Measured from the photograph, and matched to the nearest colour in Werner’s table') : 'no particular colour');
+    const shade = (c) => (c ? real(c.name, NOMENCLATURE, 'Measured from the picture, and matched to the nearest colour in Werner’s table') : 'no particular colour');
     const series = (items, more) => items.flatMap((x, i) => (i === 0 ? [x] : [i === items.length - 1 && !more ? ' and ' : ', ', x])).concat(more ? [' and elsewhere'] : []);
 
     const [genus, ...rest] = plant.name.split(' ');
@@ -727,7 +727,7 @@
     ]).filter((k) => k !== skip && (k !== 'substitutes' || threatened || luck('substitutes').odds(0.4)) && (k !== 'plant' || facts.length));
 
     // Some ideas are one of a kind: Tincture of Boredom, but Tincture of the Trolley Problem.
-    const the = / (?:of|against)$/.test(form.name) && /(?: (?:problem|paradox|rule|wall|ratio|principle|dilemma|effect|experiment|hypothesis|illusion|razor|gun|cradle|aether)$)|^ship of/i.test(virtue.label) && !/^the |[’']s? /i.test(virtue.label) ? ' the' : '';
+    const the = / (?:of|against)$/.test(form.name) && /(?: (?:problem|paradox|rule|wall|ratio|principle|dilemma|effect|experiment|hypothesis|fallacy|illusion|school|razor|gun|cradle|aether|will|spirit)$)|^ship of| of the /i.test(virtue.label) && !/^the |[’']s? /i.test(virtue.label) ? ' the' : '';
     const entry = {
       title: say`${form.name + the} ${e.V}`,
       latin: `${form.latin} ${genitive(plant.name)}`,
@@ -765,7 +765,7 @@
       else if (w) out.push(`> ‘${inline(w.words)}’\n>\n> — ${inline(w.by)}`);
       else out.push(`**${head}.** ${inline(text)}`);
     }
-    if (photo) out.push(`*Photograph: ${[photo.by.text || 'photographer not recorded', photo.licence?.text].filter(Boolean).join(', ')}, via Wikimedia Commons. ${photo.page}*`);
+    if (photo) out.push(`*After a picture by ${[photo.by.text || 'an unrecorded hand', photo.licence?.text].filter(Boolean).join(', ')}, at Wikimedia Commons. ${photo.page}*`);
     return out.join('\n\n');
   }
 

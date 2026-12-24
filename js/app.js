@@ -63,7 +63,8 @@
     if (dossier.photo?.open) {
       try { dossier.reading = engraver.read(dossier.photo.img); } catch { dossier.photo.open = false; }
     }
-    if (dossier.reading) {
+    // The colour of old paper says nothing about the flower drawn on it.
+    if (dossier.reading && !dossier.reading.drawn) {
       const name = (c) => words.werner(c, engraver.oklab);
       dossier.colours = { bloom: name(dossier.reading.bloom), ground: name(dossier.reading.ground), all: dossier.reading.colours.map(name) };
     }
@@ -164,7 +165,7 @@
 
   // ---- The title page, which doubles as the waiting room --------------------------------
 
-  const SHELVES = { orchid: 'An orchid', virtue: 'An idea', trade: 'A trade', malady: 'A complaint', photo: 'A photograph' };
+  const SHELVES = { orchid: 'An orchid', virtue: 'An idea', trade: 'A trade', malady: 'A complaint', photo: 'A picture' };
 
   // Returns a function to call as each ingredient is found.
   function gather(turn) {
@@ -244,7 +245,7 @@
           again({ malady: malady.id }, `Other cures for ${malady.label}`), ' · ',
           again({ trade: trade.id }, `Other habits of ${words.plural(trade.label)}`)),
         el('p.colophon', {}, `This entry was written when you opened it, and ${share(entry)} of it is true. The orchid, the idea, the trade and the complaints come from `,
-          link('Wikidata', orchid.data), ', and the photograph from ', link('Wikimedia Commons', dossier.photo?.page || 'https://commons.wikimedia.org/'),
+          link('Wikidata', orchid.data), ', and the picture from ', link('Wikimedia Commons', dossier.photo?.page || 'https://commons.wikimedia.org/'),
           '. Everything else was made up. None of it is medicine.')));
   }
   const share = (entry) => `${Math.max(1, Math.round((100 * entry.genuine) / entry.words))}%`;
@@ -288,7 +289,7 @@
   // Hang the plate for a dossier. Resolves to a finished engraving, if there is to be one.
   let plates = 0;
   async function plate(dossier, uncovered) {
-    const { photo, orchid } = dossier, real = Boolean(dossier.reading);
+    const { photo, orchid } = dossier, drawn = Boolean(dossier.reading?.drawn), real = Boolean(dossier.reading) && !drawn;
     const random = chance(`${orchid.id} plate`);
     const img = real ? photo.img : photo ? null : engraver.imagine(random);
     const reading = dossier.reading || (img && engraver.read(img));
@@ -297,9 +298,15 @@
     $('frame').classList.toggle('pair', real);
     bare(real ? uncovered : Boolean(photo));
     if (img) return press(img, reading, random, real ? photo.img : null);
-    // A photograph that may be looked at but not measured has to be hung as it is.
+    // A drawing has been engraved once already, and is hung whole on a sheet of its own paper.
+    // A photograph that may be looked at but not measured has to be hung as it is, too.
     plates++;
-    $('frame').replaceChildren(mount(photo.img));
+    const hung = mount(photo.img);
+    if (drawn) {
+      hung.classList.add('drawn');
+      hung.style.background = swatch(reading.ground);
+    }
+    $('frame').replaceChildren(hung);
     return null;
   }
 
@@ -321,32 +328,33 @@
     img.alt = '';
     img.style.cssText = crop
       ? `width:${(100 * w) / crop.w}%;height:${(100 * h) / crop.h}%;left:${(-100 * crop.x) / crop.w}%;top:${(-100 * crop.y) / crop.h}%`
-      : 'width:100%;height:100%;object-fit:cover';
+      : 'width:100%;height:100%';
     return el('div.photo', {}, img);
   }
 
+  const swatch = ([L, a, b]) => `oklab(${L} ${a} ${b})`;
   function label(dossier, reading) {
     const { orchid, photo, colours } = dossier;
     const caption = $('label');
-    const credit = photo && el('p.credit', {}, 'Photograph by ',
+    const credit = photo && el('p.credit', {}, reading?.drawn ? 'Already engraved, by ' : 'After a picture by ',
       photo.by.url ? link(photo.by.text || 'an unrecorded hand', photo.by.url) : photo.by.text || 'an unrecorded hand',
       photo.licence ? [', ', photo.licence.url ? link(photo.licence.text, photo.licence.url) : photo.licence.text] : null, ', ', link('Wikimedia Commons', photo.page));
     caption.replaceChildren(...[
-      reading && el('ul.swatches', { 'aria-hidden': 'true' }, reading.colours.map(([L, a, b]) => el('li', { style: `background:oklab(${L} ${a} ${b})` }))),
+      reading && el('ul.swatches', { 'aria-hidden': 'true' }, reading.colours.map((c) => el('li', { style: `background:${swatch(c)}` }))),
       el('p.binomial', {}, el('em', {}, orchid.name)),
       colours ? el('p.tint', {}, colours.bloom === colours.ground ? colours.bloom.name : `${colours.bloom.name} on ${colours.ground.name}`) : null,
-      dossier.reading ? el('button', { type: 'button', id: 'compare', 'aria-pressed': 'false', onclick: compare }, 'See the photograph') : null,
-      credit || el('p.credit', {}, 'Nobody has lent a photograph, so this plate is a guess.'),
+      reading && photo && !reading.drawn ? el('button', { type: 'button', id: 'compare', 'aria-pressed': 'false', onclick: compare }, 'See the original') : null,
+      credit || el('p.credit', {}, 'Nobody has lent a picture, so this plate is a guess.'),
     ].filter(Boolean));
     caption.hidden = false;
   }
 
-  // Show the photograph instead of the engraving.
+  // Show the original instead of the engraving.
   const compare = () => bare(!$('frame').classList.contains('bare'));
   function bare(on) {
     $('frame').classList.toggle('bare', on);
     const button = $('compare');
-    if (button) { button.textContent = on ? 'See the engraving' : 'See the photograph'; button.setAttribute('aria-pressed', on); }
+    if (button) { button.textContent = on ? 'See the engraving' : 'See the original'; button.setAttribute('aria-pressed', on); }
   }
 
   // An orchid that has never existed, to look at while a real one is found.
@@ -357,13 +365,13 @@
     press(img, reading, random);
   }
 
-  // Reframe if the plate changes shape: turning a tablet, say.
+  // Reframe an engraving if the plate changes shape: turning a tablet, say.
   let shape = 0, settle;
   new ResizeObserver(([{ contentRect: r }]) => {
     const now = r.width / r.height, before = shape;
     if (!before) { shape = now; return; }
     clearTimeout(settle);
-    if (Math.abs(now / before - 1) > 0.08) settle = setTimeout(() => { shape = now; if (open) plate(open.dossier, $('frame').classList.contains('bare')); }, 350);
+    if (Math.abs(now / before - 1) > 0.08) settle = setTimeout(() => { shape = now; if (open && $('frame').querySelector('canvas')) plate(open.dossier, $('frame').classList.contains('bare')); }, 350);
   }).observe($('frame'));
 
   // ---- Only what is true ----------------------------------------------------------------
@@ -374,7 +382,7 @@
     root.classList.toggle('sober', on);
     $('truth').setAttribute('aria-pressed', on);
     $('truth').textContent = on && open ? `Showing the true ${share(open.entry)}` : 'Only what is true';
-    if (open?.dossier.reading) bare(on);
+    if ($('frame').classList.contains('pair')) bare(on);
   }
 
   // ---- Your edition ------------------------------------------------------------------------

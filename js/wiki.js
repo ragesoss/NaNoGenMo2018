@@ -5,7 +5,8 @@
  * browsers directly, so there is no server, key or build step behind this page.
  *
  * An entry is five Wikidata items and a seed. `draw` chooses five at random, and `load`
- * turns any five into a dossier that prose.js can write from. Nothing is shown here.
+ * turns any five into a dossier that prose.js can write from. `diagnose` finds the items for
+ * whatever a reader says is wrong with them. Nothing is shown here.
  */
 (function (book) {
   'use strict';
@@ -357,20 +358,75 @@
   // Choose the five ingredients of an entry. Anything in `held` is kept, and the rest is
   // left to chance. `tell` hears about each as it is found.
   async function draw(held = {}, tell = () => {}) {
-    const get = async (kind, choose) => { const card = held[kind] ? { id: held[kind] } : await choose(); if (card.label) tell(kind, card.label); return card.id; };
+    const get = async (kind, choose) => { const card = held[kind] || await choose(); if (card.label) tell(kind, card.label); return card.id; };
     const [plant, virtue, trade, malady] = await Promise.all([
       get('orchid', async () => ({ id: held.quick ? favourite() : await anOrchid(held.genus) })),
-      get('virtue', () => deal('virtue')),
+      get('virtue', () => { let card; do card = deal('virtue'); while (card.id === held.malady?.id || card.id === held.other?.id); return card; }),
       get('trade', () => deal('trade')),
       get('malady', () => deal('malady')),
     ]);
-    let other;
-    do other = deal('malady'); while (other.id === malady);
+    let { other } = held;
+    while (!other || other.id === malady) other = deal('malady');
     tell('other', other.label);
     return { orchid: plant, virtue, trade, malady, other: other.id };
   }
 
+  // ---- What ails the reader ------------------------------------------------------------
+
+  // What the reader says is wrong with them, as a complaint or two to hold. It is taken from
+  // the index if it is there, and otherwise from Wikidata, so long as it is something to make
+  // light of. Whatever is not is answered here, and never leaves the page.
+  async function diagnose(text) {
+    const { unfit, recognise, begun, complaints, idle, spoken, everything } = book.words, { index } = almanac;
+    const hear = (said, loosely) => { const found = recognise(said, index, loosely); return found?.whole ? found.row : null; };
+    const serious = unfit(text), exact = hear(text), parts = complaints(text), named = parts.map((part) => hear(part) || hear(part, true));
+    // Every remedy is good for two complaints, so it does no harm to have two.
+    const [malady, other] = new Set(named.filter(Boolean));
+    if (exact && serious !== 'crisis' && serious !== 'urgent') return other && named.every(Boolean) ? { malady, other } : { malady: exact };
+    if (serious) return { unfit: serious };
+    if (everything(text)) { const [one, two] = shuffle(index); return { malady: one, other: two }; }
+
+    if (malady && parts.every((part, i) => named[i] || idle(spoken(part)))) return { malady, other };
+    const likely = begun(text, index);
+    if (likely.length === 1 && text.trim().length > 3) return { malady: likely[0] };
+
+    // “Fear of bananas” is not near enough to a fear of fear.
+    const near = malady || [false, true].map((loosely) => recognise(text, index, loosely)).find((found) => found && !found.vague)?.row;
+    const found = await lookUp(text).catch((error) => { if (!near) throw error; });
+    return found || (near ? { malady: near } : null);
+  }
+
+  // Most ailments have a code in one of the lists that doctors keep, or are entered as a
+  // phobia, a symptom or a disease. Films about them do not, and are not.
+  const AILMENT = 'haswbstatement:P1995|P494|P4229|P493|P7329|P7807|P667|P31=Q175854|P31=Q2015728|P31=Q112965645|P31=Q112193867';
+  // Said of the sort of thing that people have in earnest.
+  const GRAVE = /disease|disorder|syndrome|infect|chronic|autoimmun|degenerat|progressive|inherited|congenital|rare|severe|serious|life|emergency|failure|tumou?r|parasit|viral|virus|bacteri|medical condition/i;
+
+  // The complaint that Wikidata knows by this name.
+  async function lookUp(text) {
+    const { gist, spoken, idle, same, heavy } = book.words, about = gist(text);
+    if (idle(spoken(about))) return null;
+    const { query } = await ask(WIKIDATA, { action: 'query', generator: 'search', gsrsearch: `${spoken(about).join(' ')} ${AILMENT}`, gsrnamespace: '0', gsrlimit: '20', prop: 'entityterms', wbetterms: 'label|alias|description', wbetlanguage: 'en' }, 2);
+    const [found] = (query?.pages || []).sort((a, b) => a.index - b.index)
+      .map(({ title: id, entityterms: { label = [], alias = [], description = [] } = {} }) => ({ id, label: label[0], desc: description.join(), fit: same(about, [...label, ...alias]) }))
+      .filter((it) => it.label && it.fit).sort((a, b) => b.fit - a.fit);
+    if (!found) return null;
+    const { id, label, desc } = found;
+    if (heavy(`${label} ${desc}`) || (!COMIC.test(label) && (SOLEMN.test(label) || GRAVE.test(desc)))) return { unfit: 'grave' };
+    return { malady: { id, label: ingredient('malady', { id, labels: { en: { value: label } } }).label } };
+  }
+
   // ---- The dossier -------------------------------------------------------------------
+
+  // Links can be typed by hand. No entry is written about a real person, or about anything
+  // that would not have been drawn in the first place.
+  function part(kind, item) {
+    const it = item && ingredient(kind, item), person = item && values(item, 'P31').some((v) => v.id === 'Q5');
+    if (!it?.label || person || !(almanac.known.has(item.id) || tasteful(it.label, term(item.descriptions)))) {
+      throw Object.assign(new Error('That page has been withdrawn.'), { lost: true });
+    }
+    return it;
+  }
 
   // Everything true that an entry might need. Missing facts are left out, not made up: the
   // prose knows how to do without them.
@@ -385,16 +441,8 @@
 
     const parts = {};
     for (const kind of ['virtue', 'trade', 'malady', 'other']) {
-      const item = found.get(ids[kind]);
-      const label = item && ingredient(kind, item).label;
-      // Links can be typed by hand. No entry is written about a real person, or about
-      // anything that would not have been drawn in the first place.
-      const person = item && values(item, 'P31').some((v) => v.id === 'Q5');
-      if (!label || person || !(almanac.known.has(item.id) || tasteful(label, term(item.descriptions)))) {
-        throw Object.assign(new Error('That page has been withdrawn.'), { lost: true });
-      }
-      parts[kind] = ingredient(kind, item);
-      tell(kind, label);
+      parts[kind] = part(kind, found.get(ids[kind]));
+      tell(kind, parts[kind].label);
     }
 
     const { author, range, status } = plant.ids;
@@ -414,5 +462,19 @@
     return { ids: { ...ids, orchid: plant.id }, orchid: plant, ...parts, photo };
   }
 
-  book.wiki = { draw, load, picture, habitat, credit };
+  // The same dossier for a different complaint or two, which takes a moment where a new one
+  // takes several. Not if the remedy is already made from one of them.
+  async function prescribe(dossier, held) {
+    const { malady } = held, other = held.other || [dossier.other, dossier.malady].find(({ id }) => id !== malady.id);
+    if (dossier.virtue.id === malady.id || dossier.virtue.id === other.id) return null;
+    const found = await items([malady.id, other.id], 'labels|descriptions|claims|sitelinks');
+    return {
+      ...dossier,
+      ids: { ...dossier.ids, malady: malady.id, other: other.id },
+      malady: part('malady', found.get(malady.id)),
+      other: part('other', found.get(other.id)),
+    };
+  }
+
+  book.wiki = { draw, diagnose, load, prescribe, picture, habitat, credit };
 })(globalThis.OrchidCures ||= {});

@@ -744,7 +744,7 @@
       sections: order.map((k) => (Array.isArray(parts[k]) ? { head: parts[k][0], text: parts[k][1] } : parts[k])),
       genus, used,
     };
-    return { ...entry, ...weigh(entry) };
+    return { ...entry, ...weigh(entry), both: spans(entry).some((s) => s.real === other.url) };
   }
 
   // How much of this is true?

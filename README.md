@@ -17,6 +17,7 @@ Open `index.html` in a recent browser. There is nothing to install or build, no 
 The copy on the web is published by GitHub Pages from the root of `master`, so a change made there is live within a few minutes. Its address is kept in `CNAME`.
 
 - **Open at random** (or `→`) turns to a new entry. The next one is got ready while you read, but no page turns by itself. The small title at the top of each page leads back to the front.
+- **What ails you?** is the other way in, on the title page. Answer in your own words (“my back hurts and I can’t sleep” will do) or choose from the index, and the next entry treats whatever you said. Something that is not in the index is looked up at Wikidata. Serious complaints get a plain answer instead of an entry. Most of those are recognised on the page itself, and never sent anywhere.
 - **Only what is true** (or `t`) fades out everything invented, shows the original picture instead of the engraving, and adds a note on how the page was made. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
 - **See also** keeps one ingredient and changes the rest.
 - **Your edition** binds every entry you open into a copy of your own. Download it as an EPUB, plates and all. At 50,000 words it counts as a novel.
@@ -35,8 +36,8 @@ The title page explains this in the Latin of prescriptions: take one orchid, one
 ## Adding to it
 
 - **More jokes** go in `js/prose.js`, which is mostly lists of sentences. The two rules are at the top: mark whatever is real, and let fiction happen only to invented people.
-- **More ideas, trades, complaints and orchids** go in `js/almanac.js`. They are Wikidata numbers with a name beside them.
-- **What counts as grave** is a list in `js/words.js`.
+- **More ideas, trades, complaints and orchids** go in `js/almanac.js`. They are Wikidata numbers with a name beside them. A complaint may be followed by other words for the same thing, which is how a stubbed toe finds its way to bruises. The everyday ones are only for the index, and never come up at random.
+- **What counts as grave** is a list in `js/words.js`, and so is what gets a plain answer when somebody is asked what ails them. The answers themselves are in `js/app.js`.
 - `js/binder.js` makes the EPUB.
 
 ## The 2018 version

@@ -1,5 +1,6 @@
-/* Words: plurals, articles, orchid Latin, period colour names, and what not to joke about.
- * Pure functions and tables. Nothing here touches the page or the network.
+/* Words: plurals, articles, orchid Latin, period colour names, what not to joke about, and
+ * what a reader means by “my back’s killing me”. Pure functions and tables. Nothing here
+ * touches the page or the network.
  */
 (function (book) {
   'use strict';
@@ -193,6 +194,142 @@
   ].join('|'), 'i');
   const tasteful = (label, description = '') => !GRAVE.test(label) && !GRAVE.test(description);
 
+  // ---- What the reader says ----------------------------------------------------------
+
+  // “I’ve got a really sore knee” is about a knee. Most of these words add nothing to a
+  // complaint, and the rest only do when it has no name of its own.
+  const EMPTY = `i im ive id a an the my our your his her their this that these those it its me us you he she they we am is are was were be been being have has had having get gets getting got
+    keep keeps feel feels feeling felt suffer suffers suffering so such very really quite rather bit of little lot lots some any too much many more most all every always constant constantly often never
+    again still just only also and or but with from in on at for to by as about cant cannot can could wont will would dont do does stop stops stopping start day days night nights today tonight lately
+    recently time times please thanks thank help cope coping stand cure fix ail ails ailing ailment complaint problem problems trouble issue issues case hurt hurts hurting painful aching bad badly
+    terrible terribly horrible awful awfully nasty severe mild slight annoying killing killer sick tired hate hates afraid scared frightened terrified`.split(/\s+/);
+  const FILLER = new Set([...EMPTY, 'fear', 'phobia', 'sore', 'pain', 'pains', 'ache', 'aches', 'attack', 'attacks']);
+  const idle = (words) => words.every((word) => FILLER.has(word));
+  const spoken = (text) => text.normalize('NFKD').toLowerCase().replace(/[\p{M}’'‘]/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
+  // Near enough the same word: itch, itches, itchy and itching.
+  const stem = (word) => {
+    let w = word.length > 3 ? word.replace(/([^s])s$/, '$1') : word;
+    if (w.length > 5) w = w.replace(/(?:ness|dom)$/, '');
+    if (w.length > 4) w = w.replace(/(?:ing|ed)$/, '');
+    return w.length > 3 ? w.replace(/(?:ie|[eyi])$/, '') : w;
+  };
+
+  // The row of an index that somebody is talking about, if there is one, and whether that
+  // is the whole of what they said. The longest name wins, and then the last, as in “back
+  // acne”. But a name that is also filler, like tired or sick, gives way to any other.
+  function recognise(text, rows, loosely) {
+    const said = spoken(text), heard = loosely ? said.map(stem) : said;
+    let best = null;
+    for (const row of rows) {
+      for (const name of [row.label, ...row.words]) {
+        const plain = spoken(name), want = loosely ? plain.map(stem) : plain, size = want.length, vague = idle(plain);
+        for (let at = 0; at + size <= heard.length; at++) {
+          if (!want.every((w, i) => w === heard[at + i])) continue;
+          const whole = idle([...said.slice(0, at), ...said.slice(at + size)]);
+          if (!best || (whole - best.whole || best.vague - vague || (vague ? best.at - at : size - best.size || at - best.at)) > 0) best = { row, whole, vague, size, at };
+        }
+      }
+    }
+    return best;
+  }
+  // The same word but for one slip of the finger: a letter missed, added or changed, or two
+  // the wrong way round.
+  function slip(a, b) {
+    if (a.length < 5) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    const [x, y] = [a.slice(i), b.slice(i)];
+    return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  // The rows with a name that somebody might be in the middle of typing, or have mistyped.
+  function begun(text, rows) {
+    const said = spoken(text);
+    while (said.length > 1 && FILLER.has(said[0])) said.shift();
+    const typed = said.join(' ');
+    return rows.filter((row) => [row.label, ...row.words].map((name) => spoken(name).join(' ')).some((name) => ` ${name}`.includes(` ${typed}`) || slip(typed, name)));
+  }
+  // One complaint at a time. “My back hurts, and I can’t sleep” is two.
+  const complaints = (text) => text.split(/[,;&+]|\b(?:and|but|also|plus)\b/i).filter((part) => spoken(part).length);
+  // Those, and the ones that they seem to mean. The last of several may be only half said.
+  function narrow(text, rows) {
+    const hear = (said) => recognise(said, rows) || recognise(said, rows, true), parts = complaints(text), last = parts.pop(), before = parts.map(hear);
+    const several = before.length && before.every((found) => found?.whole), sure = several ? [...before, hear(last)] : [hear(text)];
+    const near = several && idle(spoken(last)) ? [] : begun(several ? last : text, rows);
+    return rows.filter((row) => near.includes(row) || sure.some((found) => found?.row === row));
+  }
+  // What to look up elsewhere: the same, without the preamble.
+  const empty = (word) => spoken(word).every((w) => EMPTY.includes(w));
+  function gist(text) {
+    const words = text.trim().split(/\s+/);
+    while (words.length > 1 && empty(words[0])) words.shift();
+    while (words.length > 1 && empty(words[words.length - 1])) words.pop();
+    return words.join(' ');
+  }
+  // Near enough one of these names: all of the words that matter, and none that do not.
+  const PADDING = /^(?:injur|infection|infestation|disorder|syndrom|diseas|pain|ach|nos)$/;
+  function same(text, names) {
+    const root = (phrase) => spoken(phrase).filter((word) => !empty(word)).map(stem), want = root(text);
+    const spare = names.map(root).filter((name) => want.every((w) => name.includes(w)) && name.every((w) => want.includes(w) || PADDING.test(w))).map((name) => name.length - want.length);
+    return want.length && spare.length ? 1 / (1 + Math.min(...spare)) : 0;
+  }
+  // Where would you like me to start?
+  const EVERYTHING = /^(?:(?:just |literally |almost |absolutely )?(?:every|any) ?thing|all of (?:it|them|the above|these)|the lot|the whole lot|you name it|where (?:do|should|shall|to) ?i? (?:start|begin)|(?:i )?(?:do not|dont|cant) (?:know|say|decide)(?: yet)?|dunno|idk|not sure|im not sure|no idea|who knows|whatever|surprise me|you tell me|(?:so )?(?:many|lots of|all sorts of|various) things|everywhere|all over|(?:it |that )?hurts|ou?ch|ow|(?:my )?(?:whole|entire) body)$/;
+  const everything = (text) => [text, gist(text)].some((said) => EVERYTHING.test(spoken(said).join(' ')));
+
+  // Ask people what ails them and now and then one will say. These are the answers that need
+  // something better than a joke, and they are listened for first. Now and then somebody who
+  // was joking gets a kind word, which does no harm.
+  const either = (...signs) => new RegExp(signs.join('|'), 'i');
+  const CANT = "(?:can.?t|cannot|can not)", IM = "^\\W*(?:i(?:.?m| am| feel) )?(?:(?:so|very|really|completely|totally|utterly|just) )*";
+  const NEAR = '(?:husband|wife|partner|boyfriend|girlfriend|dad|father|mum|mom|mother|parents|step\\w+|brother|sister|family)(?!.in.law)';
+  const CRISIS = either(
+    'suicid|self.?harm|\\b(?:kill|harm|hang|cut|hurt)(?:ing)? my ?self\\b(?! (?:shaving|cooking|chopping|gardening|by accident|accidentally))|\\bkill me\\b',
+    '(?:want|wanna|going|ready|wish i could|like|try|trying)(?: to)? (?:die|be dead|disappear|end it|not (?:exist|be here|wake up))\\b|wish i (?:was|were) (?:dead|never born)',
+    "\\bend(?:ing)? (?:it all|my life)|(?:take|taking) my (?:own )?life|(?:don.?t|do not) want to (?:live|be here|be alive|exist|wake up)|better off (?:dead|without me)",
+    "(?:no|any) (?:reason|point) (?:to|in|of) (?:live|living|life|go|going on|anything)|what.?s the point|nothing (?:matters|helps|makes me happy|makes sense|to live for|left)",
+    "life is (?:over|pointless|meaningless|hell|not worth|too much)|(?:tired|sick) of (?:living|life|being alive)|hate (?:my ?self|my life)",
+    `${CANT} (?:go on|carry on|cope|do this|take (?:it|this|any ?more|much more)|live like this)\\b(?! (?:with|about|at))|${CANT} stop crying`,
+    "(?:not|n.t|nt|never|no longer) (?:\\w+ ){0,2}(?:ok(?:ay)?|fine|all ?right|coping)\\b|(?:it|this|everything) (?:all )?to (?:stop|end)\\b|make it (?:all )?stop",
+    `${IM}(?:hopeless|worthless|unloved|empty|empty inside|numb|scared|afraid|frightened|terrified|desperate|broken|trapped|in despair|a burden|a failure|suffering in silence|ready to give up|giving up)\\W*$`,
+    '\\bi(?:.?m| am) (?:just |such )?(?:nothing|nobody|no ?one|useless|a waste|unlovable|not (?:good )?enough)\\b|\\balone (?:at|this|for|on|over) (?:christmas|new year)|(?:christmas|new year)(?: \\w+)? alone',
+    "^\\W*i(?:.?m| am| feel) (?:(?:so|very|really|all|always|completely|totally|utterly|terribly|desperately) )+(?:alone|lonely|sad|unhappy|miserable|down|low|lost)\\W*$",
+    'feel(?:ing)? (?:so |completely |totally )?(?:hopeless|worthless|empty|numb|nothing|trapped|lost)\\b|^\\W*(?:i |i want to )?give up\\W*$|having a panic attack',
+    "(?:nobody|no ?one) (?:likes|loves|cares|wants|understands|would (?:miss|care|notice))|\\b(?:no|any) friends\\b|^\\W*(?:(?:please|i need|somebody|someone|send) )*help(?: me)?(?: please)?\\W*$",
+    `\\b(?:${NEAR}|he|she|they|some(?:body|one)) (?:is |are |keeps |has |have |was )?(?:been )?(?:hit|hits|hitting|beat|beats|beating|hurt|hurts|hurting|abus\\w+|threaten\\w*|rap(?:ed|es|ing)) (?:my ?self|me)\\b`,
+    `(?:afraid|scared|frightened|terrified) of my ${NEAR}|\\b(?:being|been|was|get|getting) (?:abused|raped|assaulted|molested|beaten|stalked|threatened|bullied)`);
+  const URGENT = either(
+    'chest (?:is )?(?:pains?|hurts|tight|ache)|(?:pain|tight(?:ness)?) (?:in|across) (?:my|the) chest|heart attack|cardiac arrest|(?:heat|sun) ?stroke|\\bstroke\\b',
+    `(?:${CANT}|trouble|difficulty|hard to|struggling to|unable to) (?:breathe|breathing|swallow)|short(?:ness)? of breath|\\bchok(?:e|ing)\\b|${CANT} (?:move|speak)(?: my (?:arm|leg|face|hand)s?)?\\W*$|${CANT} feel my`,
+    'overdos|(?:took|taken) too many|too many (?:pills|tablets)|(?<!food )\\bpoison(?:ed|ing)|swallowed (?!a fly|my pride)|electrocut|carbon monoxide',
+    'bleeding (?:heavily|badly|a lot|out)|stop (?:the )?bleeding|(?:cough|vomit|throw)(?:ing)? (?:up )?blood|blood in my|unconscious|passed out|fainted|collapsed|(?:very|seriously|gravely) (?:ill|unwell)',
+    'allergic reaction|anaphyla|(?:throat|face|tongue) (?:is )?(?:closing|swelling|swollen|droop)|seizure|snake ?bite|mening|sepsis|head injury|concuss|numb\\w* (?:down|on|in) (?:one|my left|my right) (?:side|arm)');
+  // Nor is it a complaint to be somebody, or to know somebody.
+  const NOBODYS_BUSINESS = /\b(?:gay|lesbians?|bisexual|homosexual\w*|trans(?:gender|sexual|gendered)?|queer|asexual|intersex|non.?binary|lgbt\w*|autis\w+|asperger\w*|adhd|dyslexi\w+|dyspraxi\w*|neurodiver\w+|jew(?:s|ish)?|judaism|muslims?|islam\w*|christian\w*|catholic\w*|protestant\w*|hindu\w*|sikh\w*|buddhis\w+|atheis\w+|(?:im)?migrants?|foreigners?|refugees?|obes\w+|overweight|disab\w+|wheelchairs?|left.?handed\w*|virgin\w*)\b/i;
+  const JUST_ME = /^(?:black|white|brown|asian|african|arab|indian|chinese|american|british|english|irish|scottish|welsh|french|german|(?:a )?(?:woman|man|girl|boy)|male|female|fat|thin|skinny|short|tall|ugly|deaf|blind|single|ginger|weight|body|looks|face|myself|who i am)$/i;
+  const OTHERS = /^(?:other |old |young |rich |stupid |annoying )*(?:people|humans|humanity|everyone|everybody|men|women|girls|boys|family|relatives|parents|mother|father|mum|mom|dad|wife|husband|partner|girlfriend|boyfriend|ex|(?:mother|father|brother|sister)s?.in.laws?|in.laws|sisters?|brothers?|sons?|daughters?|kids?|child(?:ren)?|toddlers?|teenagers?|bab(?:y|ies)|boss(?:es)?|managers?|colleagues?|co.?workers?|clients?|customers?|neighbou?rs?|landlords?|flatmates?|roommates?|friends?|teachers?|students?|politicians?|government|lawyers?)$/i;
+  // Things too heavy for this book that might be drawn as an idea, or that nobody would draw
+  // but somebody might say.
+  const HEAVY = either(
+    '\\bdi(?:e|ed|es)\\b|\\bdying\\b|\\bgrie(?:f|v)|bereav|mourning|\\bmiss(?:ing)? my (?:gran\\w*|nan|friend|dog|cat|baby|son|daughter)|\\bmiss(?:ing)? my ' + NEAR + '(?<!family)',
+    'depress|hallucinat|hearing voices|paranoi|psychiatr|\\b(?:ocd|ptsd|bpd)\\b|eating disorder|\\bbing(?:e|eing|ing)\\b|starving my ?self|stop eating|assault|bull(?:y|ied|ying)|harass|stalk(?:er|ed|ing)|\\bwars?\\b|genocid|terroris|famine|homeless',
+    '\\bdrugs?\\b|cocaine|heroin|withdrawal|\\bdrinking\\b|drink too much(?! (?:coffee|tea|water))|alcohol|\\bsmok(?:e|er|ing)\\b|cigarette|nicotine|\\bvap(?:e|es|ing)\\b|gambl|addict(?!\\w* to (?:my phone|chocolate|coffee|tea|sugar|cheese|work|shopping|the internet|social media))',
+    '\\bheart\\b(?!.{0,4} (?:broken|breaking|sick))|palpitat|\\bblood\\b|\\blumps?\\b|\\bbreasts?\\b|kidney|\\bliver\\b|\\blungs?\\b|bladder|asthma|\\bweight\\b|chronic|terminal|memory loss|losing my memory|chemo|radiotherap|surgery|transplant',
+    '\\binfan|newborn|neonat|cradle cap|\\b(?:nappy|diaper) rash|teething|morning sickness|trying for a baby|conceive|late period|period is late|fertil|endometrios|fibromyalg|\\bst[di]s?\\b|syphilis|gonorr|chlamyd|(?:dog|cat|rat|bat|horse|animal|human) bit(?:e|es|ten)?\\b',
+    'broken (?:leg|arm|hip|rib|bone|neck|back|ankle|wrist|toe|finger|nose|foot|hand|jaw)|fractur|(?:hit|bang|bump)(?:ed)? my head|\\bburn(?:s|t|ed)?\\b(?! (?:out|(?:my |the )?(?:tongue|toast|dinner)))',
+    `going (?:blind|deaf)|${CANT} (?:see|hear|walk|eat|stand up)\\W*$|\\bin (?:\\w+ ){0,3}(?:pain|agony)\\b|^\\W*(?:(?:constant|severe|terrible|bad) )?(?:pains?|agony)\\W*$`,
+    '\\b(?:baby|toddler|son|daughter|child|children|kids?)\\b.* (?:is|are|has|have|got|won.?t|can.?t|keeps?)\\b|\\b(?:cat|dog|puppy|kitten|rabbit|horse|pet)\\b.* (?:is|has) (?:\\w+ ){0,2}(?:ill|sick|hurt|injured|poorly|cancer)\\b',
+    'divorc|(?:wife|husband|spouse|partner) (?:has |just )*left|unemploy|redundan|laid off|(?:lost|losing) my (?:job|home|house|sight|hearing|mind|mum|mom|dad|mother|father|wife|husband|partner|son|daughter|brother|sister|friend|baby|dog|cat)|evict|\\bdebts?\\b|bankrupt');
+  const heavy = (text) => HEAVY.test(text) || !tasteful(text);
+  // Nobody has died of boredom, though a good many people say so.
+  const literally = (text) => text.replace(/[’‘]/g, "'").replace(/\b(?:to death|(?:dying|die|died) (?:of|for|from)|dead (?=tired|bored))\b/gi, ' ');
+  function unfit(text) {
+    const plain = literally(text), about = gist(plain).replace(/[^\p{L}\p{N} '-]/gu, '');
+    if (CRISIS.test(plain)) return 'crisis';
+    if (URGENT.test(plain)) return 'urgent';
+    if (NOBODYS_BUSINESS.test(plain) || JUST_ME.test(about)) return 'person';
+    return OTHERS.test(about) ? 'people' : heavy(plain) ? 'grave' : null;
+  }
+
   // ---- Colour names ------------------------------------------------------------------
 
   // Patrick Syme, "Werner's Nomenclature of Colours" (2nd ed., 1821): name, printed colour,
@@ -337,5 +474,5 @@
     return best;
   }
 
-  book.words = { titleCase, named, capital, plural, them, article, unique, place, upon, genitive, meaning, roman, tasteful, werner };
+  book.words = { titleCase, named, capital, plural, them, article, unique, place, upon, genitive, meaning, roman, tasteful, spoken, idle, recognise, begun, narrow, complaints, gist, same, everything, heavy, unfit, werner };
 })(globalThis.OrchidCures ||= {});

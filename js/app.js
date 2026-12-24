@@ -3,6 +3,8 @@
  * The address of a page is its formula: five Wikidata items and a seed, as in
  * #Q5304734-Q1163717-Q506126-Q133087-Q1660072-k3f9. The same address always opens at the
  * same entry, and no entry is stored anywhere: it is fetched and written again each time.
+ * The only other address is #what-ails-you, where the reader can ask for something in
+ * particular.
  */
 (function (book) {
   'use strict';
@@ -75,14 +77,16 @@
     return dossier;
   }
 
-  // Forty drafts, and keep the one that least resembles what the reader has just read.
+  // Forty drafts, and keep the one that least resembles what the reader has just read. If they
+  // came about two complaints, go on until there is one with something to say about both.
   const lately = new Map();
   let written = 0;
-  function freshSeed(dossier) {
+  function freshSeed(dossier, two) {
     let best = null;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 40 || (best.stale >= 100 && i < 400); i++) {
       const seed = Math.random().toString(36).slice(2, 6).padEnd(4, 'x');
-      const stale = prose.compose(dossier, seed).used.reduce((sum, line) => sum + (lately.has(line) ? 1 / (1 + written - lately.get(line)) : 0), 0);
+      const { used, both } = prose.compose(dossier, seed);
+      const stale = used.reduce((sum, line) => sum + (lately.has(line) ? 1 / (1 + written - lately.get(line)) : 0), two && !both ? 100 : 0);
       if (!best || stale < best.stale) best = { seed, stale };
     }
     return best.seed;
@@ -107,24 +111,27 @@
   let open = null;     // what the reader is looking at, if it is an entry
   const shelf = new Map(); // recent dossiers, so that Back is immediate
 
+  // Open at any entry, or at any with the ingredients in `held`. The page that is ready will
+  // do for whatever ails the reader, as soon as that has been put into it.
   async function atRandom(held) {
+    if ($('open').getAttribute('aria-disabled') === 'true') return;
     const turn = ++turning;
     busy(true);
     try {
       let dossier = null;
-      if (!held && waiting) {
-        const { job, listen } = waiting, found = job.catch(() => null);
+      if (waiting && (!held || held.malady)) {
+        const { job, listen } = waiting, found = job.then((next) => (held ? wiki.prescribe(next, held) : next)).catch(() => null);
         waiting = null;
-        dossier = await Promise.race([found, new Promise((r) => { setTimeout(r, 250, 'slow'); })]);
-        if (dossier === 'slow' && turn === turning) { listen(gather(turn)); dossier = await found; }
+        dossier = await Promise.race([found, new Promise((r) => { setTimeout(r, held ? 600 : 250, 'slow'); })]);
+        if (dossier === 'slow' && turn === turning) { listen(gather(turn, held)); dossier = await found; }
       }
       if (turn !== turning) return;
       if (!dossier) {
-        const tell = gather(turn);
-        dossier = await prepare(await wiki.draw(held || { quick: true }, tell), tell);
+        const tell = gather(turn, held);
+        dossier = await prepare(await wiki.draw({ quick: !held || !written, ...held }, tell), tell);
       }
       if (turn !== turning) return;
-      const seed = freshSeed(dossier);
+      const seed = freshSeed(dossier, held?.other);
       history.pushState(null, '', address(dossier.ids, seed));
       show(dossier, seed);
     } catch (error) {
@@ -147,6 +154,7 @@
   function visit() {
     const where = formula(location.hash);
     if (where) atAddress(where);
+    else if (location.hash === QUESTION) consult();
     else if (location.hash.length > 1) trouble(Object.assign(new Error('That is not the address of a page.'), { lost: true }));
     else frontPage();
   }
@@ -161,6 +169,7 @@
     const leaf = $('leaf'), held = leaf.contains(document.activeElement);
     leaf.replaceChildren(node);
     root.classList.toggle('front', node === front);
+    root.classList.toggle('asking', node === surgery);
     if (held) leaf.focus({ preventScroll: true });
     scrollTo({ top: 0, behavior: 'instant' });
     document.title = title ? `${title} · Satyrion` : TITLE;
@@ -176,30 +185,118 @@
     busy(false);
     fetchAhead();
     if (front.isConnected) return;
-    open = null;
     turnTo(front);
     $('news').textContent = TITLE;
+    unillustrated();
+  }
+
+  // Take down the plate of the last entry, if there was one.
+  function unillustrated() {
+    open = null;
+    if ($('label').hidden) return;
     $('label').hidden = true;
     $('frame').classList.remove('pair', 'bare');
     frontispiece();
+  }
+
+  // ---- What ails you? --------------------------------------------------------------------
+
+  // A line to write on and the index of complaints, which closes in on the right one as it is
+  // typed. Whatever is not in the index is looked up.
+  const QUESTION = '#what-ails-you', INDEX = book.almanac.index;
+  // Some of the answers call for something better than a joke.
+  const PLAINLY = {
+    crisis: () => ['This book can wait. Please talk to somebody today. ', link('findahelpline.com', 'https://findahelpline.com/'), ' lists free helplines, country by country. If you are in danger now, ring your local emergency number.'],
+    urgent: () => ['That cannot wait for a book. Ring your local emergency number, or get to a doctor now.'],
+    grave: () => ['This book is no use for that, and should not be let near it. Please ask a doctor, or talk to somebody you trust.'],
+    person: () => ['That is not a complaint. There is nothing to cure.'],
+    people: () => ['This book can only treat the patient. Other people have to come and ask for themselves.'],
+  };
+  const complaint = el('input', { type: 'text', id: 'complaint', maxlength: 80, autocomplete: 'off', autocapitalize: 'none', enterkeyhint: 'search', 'aria-describedby': 'reply', oninput: leafThrough });
+  const reply = el('p.reply', { id: 'reply', role: 'status' }), index = el('section.index', { 'aria-label': 'Index of complaints' });
+  const surgery = el('div.title-page.surgery', {},
+    el('h1', {}, el('label', { for: 'complaint' }, 'What ails you?')),
+    el('form', { onsubmit: lookUp }, complaint, el('button.also', { type: 'submit' }, 'Look it up')),
+    reply, index);
+
+  function consult(afresh) {
+    turning++;
+    busy(false);
+    fetchAhead();
+    if (afresh) complaint.value = '';
+    leafThrough();
+    turnTo(surgery, 'What ails you?');
+    unillustrated();
+    // The field, where there is a keyboard on the desk, and not one that would cover up the
+    // index. A screen reader says the question on arriving at the field.
+    const desk = matchMedia('(hover: hover)').matches;
+    if (!desk) $('news').textContent = 'What ails you?';
+    (desk ? complaint : $('leaf')).focus({ preventScroll: true });
+  }
+
+  function answer(...said) {
+    reply.classList.remove('plainly');
+    // Not again if it has just been said, for the sake of anybody listening to the page.
+    if (reply.textContent !== said.map((x) => x.textContent ?? x).join('')) reply.replaceChildren(...said);
+  }
+  function answerPlainly(kind) {
+    answer(...PLAINLY[kind]());
+    reply.classList.add('plainly');
+    list([]);
+  }
+
+  function leafThrough() {
+    const text = complaint.value.trim(), serious = words.unfit(text);
+    // Nobody should have to press a button to be told where there is help.
+    if (serious === 'crisis' || serious === 'urgent') { answerPlainly(serious); return; }
+    const rows = words.spoken(text).length ? words.narrow(text, INDEX) : INDEX;
+    answer(rows.length ? 'In your own words, or from the index.' : 'Not in the index, but Wikidata may know it.');
+    list(rows);
+  }
+  function list(rows) {
+    const letters = new Map();
+    for (const row of rows) {
+      const letter = row.label[0].toUpperCase();
+      letters.set(letter, [...(letters.get(letter) || []), row]);
+    }
+    index.replaceChildren(...[...letters].map(([letter, under]) => el('p', {}, el('span.run-in', {}, letter),
+      el('span', {}, under.map((row, i) => [' ', el('span.whole', {}, el('button', { type: 'button', onclick: () => atRandom({ malady: row }) }, row.label), under[i + 1] ? ',' : '.')])))));
+  }
+
+  async function lookUp(event) {
+    event.preventDefault();
+    const text = complaint.value.trim(), turn = turning;
+    if (!words.spoken(text).length) { complaint.focus(); return; }
+    answer('Looking it up…');
+    const found = await wiki.diagnose(text).catch(() => ({ closed: true }));
+    if (turn !== turning || complaint.value.trim() !== text) return;
+    if (found?.malady) { atRandom(found); return; }
+    // On a phone, put the keyboard away so that the answer can be read.
+    if (!matchMedia('(hover: hover)').matches) complaint.blur();
+    if (found?.unfit) { answerPlainly(found.unfit); return; }
+    answer(found ? 'The index is all there is to go by just now. Choose something from it, or try again in a minute.'
+      : `Nothing is known about ‘${words.gist(text)}’. Try a plainer word, or settle for one of these.`);
+    list(INDEX);
   }
 
   // ---- The waiting room ------------------------------------------------------------------
 
   // The receipt from the title page, made up as the ingredients come to hand. Returns a
   // function to call as each is found.
-  function gather(turn) {
+  function gather(turn, held = {}) {
     const receipt = front.querySelector('.receipt').cloneNode(true), lines = receipt.querySelectorAll('li'), found = {};
     open = null;
     turnTo(el('div.title-page.gather', {}, el('h1', {}, 'Looking along the shelves'), receipt));
-    return (kind, text) => {
+    const tell = (kind, text) => {
       const line = lines[Math.min(KINDS.indexOf(kind), 3)];   // both complaints share the last
       if (turn !== turning || !line || !text) return;
-      found[kind] = text;
+      found[kind] = held[kind]?.label || text;
       line.lastElementChild.replaceWith(el('span', { lang: 'en-GB' }, kind === 'orchid' ? el('em', { lang: 'la' }, text)
-        : line === lines[3] ? [found.malady, found.other].filter(Boolean).join(' and ') : text));
+        : line === lines[3] ? [...new Set([found.malady, found.other])].filter(Boolean).join(' and ') : found[kind]));
       line.className = 'found';
     };
+    KINDS.forEach((kind) => tell(kind, held[kind]?.label));
+    return tell;
   }
 
   function trouble(error, again) {
@@ -256,9 +353,9 @@
       el('div.after', {},
         el('p.see', {}, el('span.run-in', {}, 'See also.'), ' ',
           genus ? [again({ genus }, 'Other remedies from ', el('em', {}, genus.name)), ' · '] : null,
-          again({ virtue: virtue.id }, `Other uses of ${words.unique(virtue.label) ? 'the ' : ''}${words.titleCase(virtue.label)}`), ' · ',
-          again({ malady: malady.id }, `Other cures for ${malady.label}`), ' · ',
-          again({ trade: trade.id }, `Other habits of ${words.plural(trade.label)}`)),
+          again({ virtue }, `Other uses of ${words.unique(virtue.label) ? 'the ' : ''}${words.titleCase(virtue.label)}`), ' · ',
+          again({ malady }, `Other cures for ${malady.label}`), ' · ',
+          again({ trade }, `Other habits of ${words.plural(trade.label)}`)),
         el('p.colophon', {}, `This entry was written when you opened it, and ${share(entry)} of it is true. The orchid, the idea, the trade and the complaints come from `,
           link('Wikidata', orchid.data), ', and the picture from ', link('Wikimedia Commons', dossier.photo?.page || 'https://commons.wikimedia.org/'),
           '. Everything else was made up. None of it is medicine.')));
@@ -324,13 +421,14 @@
     return null;
   }
 
-  // The shape of frame that the latest engraving was cut for.
-  let shape;
+  // The shape of frame that the latest engraving was cut for, and how wide it was.
+  let shape, across;
 
   // Engrave on a new canvas laid over the old one, with the photograph ready on top of it.
   function press(img, reading, random, photo) {
     const mine = ++plates, canvas = el('canvas', { 'aria-hidden': 'true' }), quiet = still();
-    shape = $('frame').clientWidth / $('frame').clientHeight;
+    across = $('frame').clientWidth;
+    shape = across / $('frame').clientHeight;
     const old = [...$('frame').children];
     $('frame').append(canvas);
     const { crop, done } = engraver.engrave(canvas, img, reading, { random, still: quiet, current: () => mine === plates });
@@ -392,7 +490,8 @@
     clearTimeout(settle);
     if (Math.abs(r.width / r.height / shape - 1) > 0.08) settle = setTimeout(() => {
       if (open && $('frame').querySelector('canvas')) plate(open.dossier, $('frame').classList.contains('bare'));
-      else if (front.isConnected) frontispiece(true);
+      // The question has less of a frame on a phone, and shows a strip of the same flower.
+      else if (front.isConnected || (surgery.isConnected && r.width !== across)) frontispiece(true);
     }, 350);
   }).observe($('frame'));
 
@@ -419,6 +518,7 @@
   function keep() {
     kept = store.set('edition', edition);
     $('edition-button').textContent = edition.length ? `Your edition (${edition.length})` : 'Your edition';
+    $('edition-button').classList.toggle('empty', !edition.length);
   }
 
   function bind(page) {
@@ -483,7 +583,11 @@
 
   // ---- Begin -------------------------------------------------------------------------------
 
-  $('open').addEventListener('click', () => { if ($('open').getAttribute('aria-disabled') !== 'true') atRandom(); });
+  $('open').addEventListener('click', () => atRandom());
+  $('ails').addEventListener('click', () => {
+    history.pushState(null, '', QUESTION);
+    consult(true);
+  });
   $('frame').addEventListener('click', () => { if ($('frame').classList.contains('pair')) compare(); });
   $('truth').addEventListener('click', () => sober(!isSober()));
   // The running head leads to the title page, even from a notice, which has no address to leave.
@@ -497,7 +601,7 @@
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || $('edition').open || event.target.closest('input, textarea, select')) return;
     if (event.key === 'ArrowRight' || event.key === 'n') $('open').click();
-    else if (event.key === 't' && !root.classList.contains('front')) $('truth').click();
+    else if (event.key === 't' && $('truth').offsetParent) $('truth').click();
   });
   addEventListener('popstate', visit);
   if (edition.length) keep();

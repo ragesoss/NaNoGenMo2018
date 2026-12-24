@@ -4,7 +4,9 @@
  * is dealt from here. These are ordinary Wikidata items, chosen by hand: only the number
  * matters, and everything else is looked up when it is needed. The names are for people
  * reading this file, and overrule Wikidata where its label would not fit in a sentence
- * (“wart”). To add something, find it on wikidata.org and copy its number.
+ * (“wart”). To add something, find it on wikidata.org and copy its number. After the name of
+ * a complaint come other words for it, so that a reader with a sore knee can be told that
+ * it is housemaid’s knee.
  */
 (function (book) {
   'use strict';
@@ -32,23 +34,220 @@
   `;
 
   const MALADIES = `
-    Q79928 acne; Q1822031 aibohphobia; Q272436 allergic rhinitis; Q2157183 anthophobia;
-    Q220783 arachnophobia; Q5609817 athlete’s foot; Q16838175 barophobia; Q856396 bibliomania;
-    Q276469 blisters; Q1338786 blushing; Q994942 bruxism; Q852574 bunions; Q2141001 chilblains;
-    Q5114244 chronophobia; Q133696 colour blindness; Q167844 conjunctivitis; Q154558 corns;
-    Q2140711 dancing mania; Q117484 dandruff; Q5249152 decidophobia; Q3106901 exploding head syndrome;
-    Q160184 flatulence; Q187882 freckles; Q1350326 frostbite; Q1981315 geographic tongue;
-    Q684782 goose-flesh; Q133087 gout; Q1084600 hairy tongue; Q537297 heartburn; Q58952 hiccups;
-    Q187440 hives; Q6137278 housemaid’s knee; Q935781 hyperhidrosis; Q653971 indigestion; Q1869874 insomnia;
-    Q212021 kleptomania; Q85774959 koumpounophobia; Q1194557 laryngitis; Q30314092 mageirocophobia;
-    Q769595 meibomian cyst; Q192077 melancholia; Q309067 motion sickness; Q168403 myopia;
-    Q1367423 nail-biting; Q31172799 nephophobia; Q510236 neurasthenia; Q202013 nosebleeds;
-    Q17624380 papyrophobia; Q1644478 phobophobia; Q52851 plantar fasciitis; Q16379771 pogonophobia;
-    Q1269276 pompholyx; Q319595 presbyopia; Q565276 sciatica; Q163865 scurvy; Q388626 sleepwalking;
-    Q35830 sneezing; Q8363 Stendhal syndrome; Q202173 styes; Q649717 sunburn; Q13258 synesthesia;
-    Q2754884 tarantism; Q736776 tennis elbow; Q192309 tinnitus; Q615363 torticollis; Q1660072 trench foot;
-    Q2093127 trigger finger; Q13 triskaidekaphobia; Q10686316 vertigo; Q101971 warts; Q182180 yawning;
-    Q1786851 yellow nail syndrome
+    Q79928 acne: pimples, zits, spots, blackheads, bad skin; Q1822031 aibohphobia: palindromes;
+    Q272436 allergic rhinitis: hay fever, hayfever, pollen; Q2157183 anthophobia: flowers;
+    Q220783 arachnophobia: spiders; Q5609817 athlete’s foot: itchy feet, foot fungus;
+    Q16838175 barophobia: falling over; Q856396 bibliomania: books, too many books;
+    Q276469 blisters: new shoes; Q1338786 blushing: going red, red face;
+    Q994942 bruxism: teeth, grinding my teeth, jaw; Q852574 bunions;
+    Q2141001 chilblains: cold hands, cold toes, cold fingers; Q5114244 chronophobia: time, the future;
+    Q133696 colour blindness: colour blind, color blind, color blindness;
+    Q167844 conjunctivitis: pink eye, red eyes, sticky eyes; Q154558 corns; Q2140711 dancing mania: dancing;
+    Q117484 dandruff: scalp, itchy scalp;
+    Q5249152 decidophobia: decisions, indecision, indecisive, can’t decide;
+    Q3106901 exploding head syndrome: loud bangs;
+    Q160184 flatulence: farts, gas, wind, trapped wind, bloating, bloated; Q187882 freckles;
+    Q1350326 frostbite; Q1981315 geographic tongue: tongue;
+    Q684782 goose-flesh: goosebumps, goose bumps, goose pimples; Q133087 gout: toe, big toe;
+    Q1084600 hairy tongue: furry tongue; Q537297 heartburn: acid reflux, reflux; Q58952 hiccups: hiccoughs;
+    Q187440 hives: urticaria, nettle rash, nettles; Q6137278 housemaid’s knee: knee, bad knee;
+    Q935781 hyperhidrosis: sweat, sweating, sweaty palms;
+    Q653971 indigestion: dyspepsia, upset stomach, ate too much, eaten too much, overeating;
+    Q1869874 insomnia: sleep, sleepless, sleeplessness, awake, up all night; Q212021 kleptomania: stealing;
+    Q85774959 koumpounophobia: buttons; Q1194557 laryngitis: lost my voice, losing my voice, no voice;
+    Q30314092 mageirocophobia: cooking; Q769595 meibomian cyst: eyelid, chalazion;
+    Q192077 melancholia: melancholy, the blues, gloom, gloomy;
+    Q309067 motion sickness: seasick, seasickness, sea sick, carsick, car sick, car sickness, travel sickness;
+    Q168403 myopia: short-sighted, short sight, near-sighted, nearsighted, eyesight, glasses;
+    Q1367423 nail-biting: nails, biting my nails; Q31172799 nephophobia: clouds;
+    Q510236 neurasthenia: nerves, nervous exhaustion, run down; Q202013 nosebleeds: nose bleed, bloody nose;
+    Q17624380 papyrophobia: paper, paperwork, filing; Q1644478 phobophobia: fear, phobias;
+    Q52851 plantar fasciitis: foot, feet, heel, sore feet; Q16379771 pogonophobia: beards;
+    Q1269276 pompholyx: itchy palms, itchy hands; Q319595 presbyopia: reading glasses, small print;
+    Q565276 sciatica: shooting pains; Q163865 scurvy: vitamin c; Q388626 sleepwalking: walking in my sleep;
+    Q35830 sneezing; Q8363 Stendhal syndrome: art, museums, beauty; Q202173 styes: sty;
+    Q649717 sunburn: sunburnt, sunburned, the sun; Q13258 synesthesia: synaesthesia, hearing colours;
+    Q2754884 tarantism: spider bite; Q736776 tennis elbow: elbow, tennis;
+    Q192309 tinnitus: ringing in my ears, ringing ears;
+    Q615363 torticollis: stiff neck, wry neck, crick in my neck; Q1660072 trench foot: wet feet, wet socks;
+    Q2093127 trigger finger: finger, thumb; Q13 triskaidekaphobia: thirteen, 13;
+    Q10686316 vertigo: the room spinning; Q101971 warts: verruca; Q182180 yawning;
+    Q1786851 yellow nail syndrome: yellow nails
+  `;
+
+  // What people say when asked what ails them. These are for the index only: the deck is
+  // meant to be stranger than this.
+  const EVERYDAY = `
+    Q1425065 absent-mindedness: absent-minded, scatterbrained;
+    Q2919366 acedia: listless, listlessness, motivation, unmotivated; Q207783 acrophobia: heights, ladders;
+    Q405385 ailurophobia: cats; Q212758 alarm clocks: alarm; Q42982 allergies: allergic;
+    Q1736897 allergy to cats: cat allergy, allergic to cats;
+    Q4751112 analysis paralysis: overthinking, thinking too much, too many choices;
+    Q79871 anger: angry, rage, fury, furious, temper, bad temper; Q1522565 angst;
+    Q154430 anxiety: anxious, nervous, nervousness, panic, panic attacks, butterflies;
+    Q309406 apathy: apathetic, don’t care, indifference, meh;
+    Q2000742 astraphobia: thunder, lightning, storms, thunderstorms;
+    Q789205 autocorrect: typos, spelling, predictive text;
+    Q4830098 awkward silences: awkward silence, silence; Q5781808 backache: back, bad back, lumbago;
+    Q16408 bad breath: breath, halitosis, garlic;
+    Q181391 baldness: bald, balding, hair loss, losing my hair, receding hairline;
+    Q4497199 bed bugs: bedbugs, bed bug; Q3523834 bee stings: sting, stung, wasp sting, wasps;
+    Q209789 belching: burps; Q882770 black eyes;
+    Q1328199 body odour: body odor, smelly, smell, stink, armpits; Q193918 boils: boil, carbuncle;
+    Q34255 boredom: boring, ennui, nothing to do; Q6048048 brain fog: fuzzy head, foggy;
+    Q284967 brain freeze: ice cream, ice cream headache; Q574491 bruises: stubbed toe, stubbed my toe;
+    Q72468 bureaucracy: red tape, forms, filling in forms;
+    Q327988 burnout: burnt out, burned out, burn out, overwork, overworked;
+    Q376941 buyer’s remorse: shopping, spending, spent too much;
+    Q489412 cabin fever: stuck indoors, stuck inside, stir crazy; Q2197452 calluses: callous, hard skin;
+    Q484598 CAPTCHAs: proving I am not a robot; Q2475102 car alarms: car alarm;
+    Q332293 carpal tunnel syndrome: carpal tunnel; Q796150 chafing: chafed, chafed thighs, intertrigo;
+    Q1068997 chapped lips: lips, dry lips, cracked lips; Q1637035 chicken skin: keratosis pilaris, bumpy skin;
+    Q1443316 Christmas music: Christmas, Christmas Eve, Xmas, Christmas songs, the holidays, holiday season, festive season;
+    Q186892 claustrophobia: claustrophobic, small spaces, enclosed spaces, confined spaces, lifts, elevators;
+    Q107294384 clumsiness: dropping things, butterfingers;
+    Q268733 cold calls: telemarketing, telemarketers, spam calls, robocalls;
+    Q5142448 cold feet: second thoughts; Q2364836 cold sores: cold sore;
+    Q12125 colds: common cold, head cold, sniffles, under the weather, unwell, ill, poorly, not well, not feeling well, don’t feel well, not feeling good, don’t feel good, not feeling great, don’t feel great, awful, terrible, horrible, bad, lousy, rotten, rubbish;
+    Q115621791 commitmentphobia: commitment, settling down;
+    Q48442 commuting: trains, buses, delays, late trains, train delays; Q178436 constipation: constipated;
+    Q178995 cookies: cookie, cookie banners; Q35805 coughs; Q1773212 coulrophobia: clowns;
+    Q2065803 cowlicks: bed head, hair sticking up; Q2006818 cramp: leg cramp, charley horse;
+    Q38579 cynophobia: dogs; Q469057 damp: mould, mold, condensation;
+    Q6028924 daydreaming: head in the clouds;
+    Q36669 daylight saving time: the clocks, clocks going back, clocks going forward;
+    Q1465133 deadlines: late, running late;
+    Q5249234 decision fatigue: what to have for dinner, what’s for dinner; Q1343559 demophobia: crowds;
+    Q40878 diarrhoea: diarrhea, the runs, the trots; Q621206 disappointment: disappointed, disappointing;
+    Q3030775 distraction: distracted, concentration, concentrating, focus;
+    Q26384 DIY: do it yourself, home improvements; Q10916362 dizziness: light-headed, lightheaded, giddy;
+    Q101244400 doomscrolling: the news, politics, social media, scrolling, the internet, Twitter, Facebook, Instagram;
+    Q1162694 dry eyes: itchy eyes, gritty eyes; Q1162276 dry mouth; Q1929023 dry skin: cracked skin;
+    Q165632 dust; Q1596398 earache: ear, ear infection; Q76418 earwax: ear wax, blocked ears;
+    Q555631 earworms: song stuck in my head, a song, a tune; Q229256 eczema: dermatitis, itchy skin;
+    Q16884931 eisoptrophobia: mirrors; Q13512323 email storms: reply all; Q9158 email: e-mail, inbox;
+    Q1761451 embarrassment: embarrassed, embarrassing;
+    Q2157130 entomophobia: insects, bugs, moths, beetles, creepy-crawlies, ants, cockroaches, flies;
+    Q188739 envy: envious; Q2724163 ergophobia: work, job, going to work;
+    Q1426787 exam nerves: exams, exam, tests, test anxiety, revision, finals, studying;
+    Q2603358 existential dread: existential crisis, life, existence, dread, the void, meaninglessness, the universe, nihilism, mortality, being alive, alive, being human, human condition;
+    Q749159 eye strain: eyes, eyestrain, tired eyes, screens, screen time; Q2160101 fear of bees: bees;
+    Q1127417 fear of flying: flying, planes, aeroplanes, airplanes, turbulence;
+    Q1753153 fear of ghosts: ghosts; Q3440772 fear of mice: mice, mouse, rats;
+    Q16753510 fear of missing out: missing out, FOMO;
+    Q169922 fear of needles: needles, injections, blood tests; Q143472 fear of the dentist: dentists;
+    Q38933 fever: feverish, temperature; Q653200 flat feet: fallen arches;
+    Q1092595 flat-pack furniture: flatpack, furniture; Q2840 flu: influenza, man flu;
+    Q1377840 forgetfulness: forgetful, forgetting, forgot, memory, can’t remember, names, keys, lost my keys;
+    Q204372 Friday the 13th; Q192242 frustration: frustrated, annoyed, annoyance;
+    Q21050182 ghosting: ghosted, left on read, no reply; Q1531522 glitter; Q17027368 globophobia: balloons;
+    Q2540262 glossophobia: public speaking, speaking in public, a speech, presentations; Q11412 gravity;
+    Q6933946 grey hair: gray hair, going grey, going gray, white hair; Q129297 growing pains;
+    Q628939 guilt: guilty, guilty conscience; Q1211128 hangnails: broken nail, broken nails;
+    Q207334 hangover: hungover, hung over, too much to drink, drank too much; Q86 headache: head;
+    Q1369657 heartbreak: broken heart, heartache, heartbroken, heart is broken, dumped, breaking up, left me, dumped me, broke up;
+    Q215864 heat waves: heatwave, heatwaves, heat wave, heat, hot weather, too hot, hot;
+    Q110895254 hippopotomonstrosesquipedaliophobia: long words, big words;
+    Q836379 hoarseness: croaky voice, croaky, frog in my throat;
+    Q17157220 hold music: on hold, customer service, call centres;
+    Q1595931 homesickness: homesick, missing home, miss home, miss my family;
+    Q753877 homework: school, essays, coursework; Q1858291 hot flushes: hot flashes, menopause;
+    Q708514 housework: chores, cleaning, tidying, mess, hoovering, vacuuming, clutter, untidiness;
+    Q180600 humidity: humid, sticky weather; Q3535686 hunger: hungry, starving, peckish, hangry, famished;
+    Q105434 hypochondria: hypochondriac, hypochondriasis, googling my symptoms;
+    Q3565006 iatrophobia: doctors, hospitals;
+    Q1073568 impostor syndrome: imposter syndrome, feeling like a fraud, fraud;
+    Q35865 inflation: money, rent, bills, prices, cost of living, the economy, broke, skint;
+    Q1130191 information overload: overwhelmed, too much information, too many tabs, notifications;
+    Q1060425 ingrowing toenails: ingrown toenail, ingrown nail, toenail;
+    Q860945 ingrown hairs: ingrowing hair, shaving, shaving rash, razor burn;
+    Q4470772 insect bites: bites, bug bites, bitten, midges, fleas, flea bites;
+    Q29096392 internet outages: internet, internet is down, no internet, slow internet, wifi, wi-fi, slow wifi, broadband;
+    Q29299 irritability: irritable, grumpy, cranky, bad mood, moody; Q199602 itching;
+    Q6545811 jealousy: jealous; Q192579 jet lag: jetlag, jet lagged, jetlagged;
+    Q31195341 lachanophobia: vegetables, sprouts;
+    Q1364801 lack of sleep: sleep deprivation, sleep deprived, not enough sleep, no sleep;
+    Q219223 lactose intolerance: lactose intolerant, lactose, dairy;
+    Q852100 laundry: washing, ironing, odd socks, socks; Q484 laziness: idle, can’t be bothered;
+    Q223270 loneliness: alone; Q177254 long-sightedness: long sight, long-sighted, far-sighted, farsighted;
+    Q6684487 lost luggage: luggage, suitcase, airports, airport;
+    Q13604751 lovesickness: love, lovesick, in love, a crush, dating;
+    Q845527 mathematical anxiety: maths, math, mathematics, numbers, algebra, arithmetic; Q2761147 meetings;
+    Q1933932 micromanagement: micromanaged, micromanager;
+    Q1202615 middle age: middle aged, turning forty, turning fifty;
+    Q1332059 midlife crisis: mid-life crisis, sports car; Q133823 migraine; Q105 Mondays;
+    Q7722 mornings: getting up, getting out of bed, waking up; Q7367 mosquitoes: mosquito, mosquito bites;
+    Q3245680 mouth ulcers: canker sores; Q2918584 moving house: moving, moving home, moving day;
+    Q1423683 mysophobia: germs, dirt;
+    Q3245488 nasal congestion: blocked nose, stuffy nose, congested, bunged up, sinuses, sinus;
+    Q186889 nausea: sick, nauseous, queasy, throwing up, vomiting; Q3567802 neck pain: neck, text neck;
+    Q192692 nightmares: bad dreams, dreams; Q532158 nits: head lice, lice, nit;
+    Q179448 noise: noisy, noisy neighbours, leaf blowers, noisy neighbors;
+    Q1066591 nomophobia: phone, smartphone, phone addiction;
+    Q12151852 nostalgia: nostalgic, the past, the good old days;
+    Q154242 nothing: fine, well, perfectly well, none, all good, no complaints;
+    Q3245580 nyctophobia: dark, darkness, fear of the dark; Q1439356 off-by-one errors;
+    Q191089 old age: old, older, ageing, aging, age, birthdays; Q7877510 open-plan offices: open plan, office;
+    Q596505 ophidiophobia: snakes; Q619261 ornithophobia: birds, pigeons, geese;
+    Q1630633 paper cuts: papercuts, cut finger, cut my finger; Q267917 parking;
+    Q7142880 password fatigue: passwords, forgot my password; Q1121749 perfectionism: perfectionist;
+    Q1430184 performance reviews: performance review, appraisals, appraisal;
+    Q816422 period pains: period pain, period cramps, menstrual cramps, period, periods, time of the month, dysmenorrhoea, dysmenorrhea;
+    Q484954 pessimism: pessimist, pessimistic;
+    Q3242773 phantom vibration syndrome: phantom vibrations, phone buzzing;
+    Q41478 piles: haemorrhoids, hemorrhoids, bottom, bum;
+    Q769220 pins and needles: tingling, dead leg, numb foot, numb hand;
+    Q7228839 poor posture: posture, bad posture, slouching, slouch;
+    Q7233562 post-nasal drip: phlegm, catarrh, mucus;
+    Q7234488 postprandial somnolence: food coma, after lunch, big lunch, afternoon slump, Christmas dinner;
+    Q1485806 potholes: pothole; Q220193 premenstrual tension: PMS, PMT, premenstrual syndrome;
+    Q768888 prickly heat: heat rash, sweat rash; Q82 printers: paper jam;
+    Q330104 procrastination: procrastinating, procrastinate, procrastinator, putting things off;
+    Q576145 pulled muscles: pulled muscle, pulled a muscle, strained muscle, muscle strain, strain, strains;
+    Q1783115 queues: queueing, queuing, waiting, waiting in line; Q7925 rain: weather, drizzle;
+    Q653197 rashes: skin, red spots; Q4729246 regret: regrets, regretful;
+    Q877796 repetitive strain injury: RSI, wrist, hands, arm, typing;
+    Q407747 resentment: resentful, grudges, bitter, bitterness;
+    Q916280 restless legs: legs, twitchy legs, fidgeting, fidgets;
+    Q684924 rheumatism: arthritis, joints, joint pain, creaky joints, stiff joints, hips, aches and pains;
+    Q1909343 ringworm; Q4181026 roadworks: road works, roadwork, road work;
+    Q1115038 runny nose: nose, running nose, sniffing, snot; Q2612029 saddle sores: saddle sore, cycling;
+    Q169251 sadness: unhappy, unhappiness, misery, miserable, crying, down, not happy;
+    Q1568124 self-checkouts: self-checkout, unexpected item in the bagging area;
+    Q56297455 self-doubt: doubt, doubts, insecurity, insecure, low self-esteem, self-esteem;
+    Q1810757 shin splints: shin, shins; Q7502714 shoulder pain: shoulder, frozen shoulder;
+    Q913668 shyness: bashful, timid; Q388755 side stitch: stitch, stitch in my side, running;
+    Q183344 sinusitis: sinus infection, sinus headache; Q4150028 sleep inertia: groggy, grogginess;
+    Q635495 sleep-talking: talking in my sleep;
+    Q1077823 sleepiness: sleepy, drowsy, drowsiness, nodding off, falling asleep;
+    Q1953597 slugs: slug, snails; Q1335220 small talk: chit-chat, networking;
+    Q595307 smelly feet: foot odour, foot odor, stinky feet; Q205835 snoring;
+    Q3557657 social anxiety: parties, awkwardness, socially awkward, meeting people;
+    Q179550 software bugs: code, computer, software, bugs in my code, it works on my machine;
+    Q574415 sore muscles: muscles, stiff, gym, exercise, sore legs; Q1292082 sore throat: throat;
+    Q13512320 spam: junk mail, junk email; Q2510520 splinters;
+    Q488183 split ends: hair, bad hair, frizzy hair; Q77852 spoilers: spoiler;
+    Q2306275 sprained ankle: ankle, twisted ankle; Q470747 sprains: sprain, sprained, sprained wrist;
+    Q183197 spreadsheets: spreadsheet, Excel; Q30314009 spring fever: spring;
+    Q1431258 stage fright: performing, going on stage; Q845744 static electricity: static, static shocks;
+    Q183425 stomach ache: stomach, tummy ache, tummy, belly ache, belly;
+    Q3500368 stress: stressed out, pressure, tense, tension; Q2333152 stubbornness: pig-headed;
+    Q126923334 Sunday scaries: Sundays, Sunday night, Sunday evening; Q680873 swimmer’s ear: water in my ear;
+    Q8161 taxes: tax return; Q1532172 technical debt: legacy code, refactoring;
+    Q1042900 technophobia: technology, computers, robots, AI, ChatGPT, chatbots;
+    Q612851 telephone phobia: telephone, phone calls, answering the phone;
+    Q3656219 thalassophobia: the sea, deep water, the ocean; Q474187 thirst: parched, dehydrated, dehydration;
+    Q9690 tiredness: tired, fatigue, exhausted, exhaustion, knackered, dead tired, weary, weariness, worn out, no energy;
+    Q186470 tonsillitis: tonsils; Q143925 toothache: tooth, cavities, wisdom teeth, wisdom tooth;
+    Q244156 traffic: traffic jam, driving, rush hour; Q560107 trypophobia: holes;
+    Q2003212 unrequited love: unrequited; Q201180 varicose veins: veins;
+    Q2548061 wanderlust: holiday, vacation, travel, need a holiday;
+    Q336152 washing-up: dishes, doing the dishes; Q101879 weeds: gardening, dandelions;
+    Q1125415 Weltschmerz: the world, state of the world, world-weariness, capitalism, society, modern life;
+    Q1147223 whiplash; Q1311 winter: cold weather, January, February, dark evenings, snow; Q1436482 worry;
+    Q349185 wrinkles: crow’s feet; Q178927 writer’s block: writing, blank page, my novel;
+    Q1558317 writer’s cramp: hand cramp, handwriting; Q476373 yips: golf;
+    Q104245333 Zoom fatigue: Zoom, video calls
   `;
 
   const VIRTUES = `
@@ -194,12 +393,14 @@
     Q2673839 Zootrophion 12; Q133749 Zygopetalum 15; Q585555 Zygosepalum 2; Q518963 Zygostates 13
   `;
 
-  const rows = (text) => text.split(';').map((row) => row.trim().match(/^(Q\d+) (.+)$/)).map(([, id, label]) => ({ id, label }));
+  // Number, name, and any other words a reader might use for it.
+  const rows = (text) => text.split(';').map((row) => row.trim().match(/^(Q\d+) ([^:]+)(?:: (.+))?$/)).map(([, id, label, words]) => ({ id, label, words: words ? words.split(', ') : [] }));
   const almanac = { trade: rows(TRADES), malady: rows(MALADIES), virtue: rows(VIRTUES), orchids: rows(ORCHIDS) };
   almanac.genera = rows(GENERA).map(({ id, label }) => {
     const [, name, size, drawer] = label.match(/^(\S+) (\d+) ?(.*)$/);
     return { id, name, weight: Math.sqrt(Number(size) + 2), drawer: drawer || name };
   });
-  almanac.known = new Map([...almanac.trade, ...almanac.malady, ...almanac.virtue].map((x) => [x.id, x.label]));
+  almanac.index = [...almanac.malady, ...rows(EVERYDAY)].sort((a, b) => a.label.localeCompare(b.label, 'en'));
+  almanac.known = new Map([...almanac.trade, ...almanac.index, ...almanac.virtue].map((x) => [x.id, x.label]));
   book.almanac = almanac;
 })(globalThis.OrchidCures ||= {});

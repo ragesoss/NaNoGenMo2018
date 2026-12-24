@@ -670,12 +670,21 @@
     const by = real(processName, wikipedia(process.at), 'A real process, not normally used on orchids');
     const looks = draw('looks', LOOKS[form.kind]);
     const smell = choose('smell', SMELLS);
+    // Nobody can be expected to know what koumpounophobia is, so say so the first time.
+    const { M, M2 } = e;
+    const explain = (x, name) => {
+      const what = x.desc?.length > 80 ? x.desc.split(/[,;:]/)[0] : x.desc;
+      if (!/phobia$/i.test(x.label) || /^(?:acro|agora|arachno|claustro|techno)phobia$/i.test(x.label) || !what || what.length > 80 || !what.includes(' ')) return name;
+      return say`${name} (‘${{ ...quoted(x), text: what }}’)`;
+    };
+    Object.assign(e, { M: explain(malady, M), M2: explain(other, M2) });
     const lede = draw('lede', [
       () => join(say`${looks}, got by ${by} from the ${e.P} of ${O}.`, say`It smells of ${smell}, and is given ${school.given(e)}.`),
       () => join(say`Got by ${by} from the ${e.P} of ${O}, and given ${school.given(e)}.`, say`It is ${looks}, and smells of ${smell}.`),
       () => join(say`A remedy of ${e.Ts}, made from the ${e.P} of ${O} by ${by}, and given ${school.given(e)}.`, say`It is ${looks}. The smell is of ${smell}.`),
       () => join(say`${looks}, smelling of ${smell}.`, say`It is made from the ${e.P} of ${O} by ${by}, and is given ${school.given(e)}.`),
     ]);
+    Object.assign(e, { M, M2 });
 
     // The receipt.
     const scales = luck('scales');
@@ -755,6 +764,9 @@
   }
 
   // The same entry as Markdown, laid out much as the 2018 book was.
+  // What was done with a picture decides how to thank whoever made it.
+  const thanks = (photo) => ({ engraved: 'Already engraved, by', pressed: 'Already pressed, by', found: 'Hung as found. Picture by' })[photo.hung] || 'After a picture by';
+
   function markdown(entry, photo) {
     const inline = (piece) => [piece].flat(9).map((s) => (typeof s === 'string' ? s : s.em ? `*${s.text}*` : s.text)).join('');
     const out = [`# ${inline(entry.title)}`, `*${entry.latin}*`];
@@ -765,9 +777,9 @@
       else if (w) out.push(`> ‘${inline(w.words)}’\n>\n> — ${inline(w.by)}`);
       else out.push(`**${head}.** ${inline(text)}`);
     }
-    if (photo) out.push(`*After a picture by ${[photo.by.text || 'an unrecorded hand', photo.licence?.text].filter(Boolean).join(', ')}, at Wikimedia Commons. ${photo.page}*`);
+    if (photo) out.push(`*${thanks(photo)} ${[photo.by.text || 'an unrecorded hand', photo.licence?.text].filter(Boolean).join(', ')}, at Wikimedia Commons. ${photo.page}*`);
     return out.join('\n\n');
   }
 
-  book.prose = { compose, quotable, plain, markdown };
+  book.prose = { compose, quotable, plain, markdown, thanks };
 })(globalThis.OrchidCures ||= {});

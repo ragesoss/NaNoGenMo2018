@@ -4,19 +4,20 @@
  * bound in the browser, from whichever pages turned up, so no two readers have the same one.
  *
  * An edition is a list of pages. A page keeps the facts and the seed it was written from,
- * and the triangles its plate was cut with, which is all it takes to print it again.
+ * and the triangles its plate was cut with, which is all it takes to print it again. Old
+ * drawings are hung as they were found, and have to be borrowed again.
  */
 (function (book) {
   'use strict';
 
-  const { prose, engraver } = book;
+  const { prose, engraver, wiki } = book;
   const TITLE = 'Encyclopedia of Orchid Cures';
   const number = (n) => n.toLocaleString('en-GB');
 
-  // What is worth keeping of a dossier: everything but the photograph itself.
+  // What is worth keeping of a dossier: everything but the picture itself.
   function page(key, seed, dossier, entry) {
     const { photo, reading, ...facts } = dossier;
-    if (photo) facts.photo = { page: photo.page, thumb: photo.thumb, by: photo.by, licence: photo.licence };
+    if (photo) facts.photo = { page: photo.page, thumb: photo.thumb, by: photo.by, licence: photo.licence, hung: photo.hung };
     return { key, seed, title: prose.plain(entry.title), orchid: dossier.orchid.name, words: entry.words, facts };
   }
   const write = ({ facts, seed }) => prose.compose(facts, seed);
@@ -92,7 +93,7 @@ blockquote footer { font-style: normal; font-size: .9em; }
   function credit({ orchid, photo }) {
     const name = `<i>${esc(orchid.name)}</i>`;
     if (!photo) return `${name}, imagined. Nobody has lent a picture.`;
-    return `${name}, after a picture by ${link(photo.by.text || 'an unrecorded hand', photo.by.url)}${photo.licence ? `, ${link(photo.licence.text, photo.licence.url)}` : ''}, ${link('Wikimedia Commons', photo.page)}.`;
+    return `${name}${photo.hung ? '. ' : ', a'}${prose.thanks(photo).slice(photo.hung ? 0 : 1)} ${link(photo.by.text || 'an unrecorded hand', photo.by.url)}${photo.licence ? `, ${link(photo.licence.text, photo.licence.url)}` : ''}, ${link('Wikimedia Commons', photo.page)}.`;
   }
 
   async function epub(edition, colours) {
@@ -115,14 +116,15 @@ blockquote footer { font-style: normal; font-size: .9em; }
 <p>There is no other copy like it. None of it is medicine.</p>`, 'titlepage')]);
     for (const [i, p] of entries.entries()) {
       p.file = `entry-${i + 1}.xhtml`;
-      const plate = p.plate && `plate-${i + 1}.jpg`;
-      if (plate) files.push([plate, await jpeg(engraver.reprint(p.plate, 800))]);
+      const print = p.plate ? engraver.reprint(p.plate, 800) : p.facts.photo?.hung && await borrow(p.facts.photo);
+      const plate = p.shown = print && `plate-${i + 1}.jpg`;
+      if (print) files.push([plate, await jpeg(print)]);
       files.push([p.file, chapter(p.entry, p.facts, plate, signs)]);
     }
     files.push(['sources.xhtml', leaf('Sources', `<h1>Sources</h1>
 <p>The orchids, ideas, trades and complaints come from <a href="https://www.wikidata.org/">Wikidata</a>, whose data is free for anybody to use. Where a plant grows was sometimes read from its article in <a href="https://en.wikipedia.org/">Wikipedia</a>. The names of the colours are Patrick Syme’s, from <a href="https://en.wikipedia.org/wiki/Werner%27s_Nomenclature_of_Colours">Werner’s Nomenclature of Colours</a> (1821). Everybody else in this book was made up, and so was everything they did.</p>
-<p>The plates were cut in triangles from these pictures, and may be used again on the same terms as the pictures themselves:</p>
-<ul class="sources">${entries.filter((p) => p.plate && p.facts.photo).map((p) => `<li>${credit(p.facts)}</li>`).join('\n') || '<li>None in this copy.</li>'}</ul>`, 'backmatter')]);
+<p>The plates are these pictures, or were cut in triangles from them, and may be used again on the same terms:</p>
+<ul class="sources">${entries.filter((p) => p.shown && p.facts.photo).map((p) => `<li>${credit(p.facts)}</li>`).join('\n') || '<li>None in this copy.</li>'}</ul>`, 'backmatter')]);
     files.push(['nav.xhtml', leaf('Contents', `<nav epub:type="toc" id="toc"><h1>Contents</h1>
 <ol>${entries.map((p) => `<li><a href="${p.file}">${esc(p.index)}</a></li>`).join('\n')}
 <li><a href="sources.xhtml">Sources</a></li></ol></nav>`, 'frontmatter')]);
@@ -152,18 +154,32 @@ ${['title.xhtml', 'nav.xhtml', ...entries.map((p) => p.file), 'sources.xhtml'].m
     return new Blob(zip([['mimetype', 'application/epub+zip'], ['META-INF/container.xml', container], ['book/book.opf', opf], ...files.map(([name, data]) => [`book/${name}`, data])]), { type: 'application/epub+zip' });
   }
 
+  // Ask for a picture again, and copy it. A book can go without, if it is not to be had.
+  async function borrow({ thumb }) {
+    try {
+      const img = await wiki.picture(thumb, true), canvas = document.createElement('canvas');
+      canvas.width = Math.min(800, img.naturalWidth);
+      canvas.height = Math.round((canvas.width * img.naturalHeight) / img.naturalWidth);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    } catch {
+      return null;
+    }
+  }
+
   const jpeg = (canvas) => new Promise((done) => { canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.85); });
 
-  // The newest plate, under the title.
+  // The newest picture, under the title.
   async function cover(entries, { paper, bloom }) {
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     canvas.width = 1200; canvas.height = 1600;
     g.fillStyle = paper; g.fillRect(0, 0, 1200, 1600);
-    const newest = entries.filter((p) => p.plate).sort((a, b) => (a.bound || 0) - (b.bound || 0)).pop();
-    if (newest) {
-      const { aspect } = newest.plate, wide = Math.max(1200, 1050 * aspect), high = wide / aspect;
+    const newest = entries.filter((p) => p.plate || p.facts.photo?.hung).sort((a, b) => (a.bound || 0) - (b.bound || 0)).pop();
+    const print = newest && (newest.plate ? engraver.reprint(newest.plate, Math.round(Math.max(1200, 1050 * newest.plate.aspect))) : await borrow(newest.facts.photo));
+    if (print) {
+      const aspect = print.width / print.height, wide = Math.max(1200, 1050 * aspect), high = wide / aspect;
       g.save(); g.beginPath(); g.rect(0, 550, 1200, 1050); g.clip();
-      g.drawImage(engraver.reprint(newest.plate, Math.round(wide)), (1200 - wide) / 2, 550 + (1050 - high) / 2, wide, high);
+      g.drawImage(print, (1200 - wide) / 2, 550 + (newest.plate ? (1050 - high) / 2 : 0), wide, high);
       g.restore();
     }
     const face = '700 142px Besley, Georgia, serif';

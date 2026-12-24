@@ -32,19 +32,23 @@
   `;
 
   const MALADIES = `
-    Q79928 acne; Q272436 allergic rhinitis; Q220783 arachnophobia; Q5609817 athlete’s foot; Q856396 bibliomania;
+    Q79928 acne; Q1822031 aibohphobia; Q272436 allergic rhinitis; Q2157183 anthophobia;
+    Q220783 arachnophobia; Q5609817 athlete’s foot; Q16838175 barophobia; Q856396 bibliomania;
     Q276469 blisters; Q1338786 blushing; Q994942 bruxism; Q852574 bunions; Q2141001 chilblains;
-    Q133696 colour blindness; Q167844 conjunctivitis; Q154558 corns; Q2140711 dancing mania; Q117484 dandruff;
-    Q3106901 exploding head syndrome; Q160184 flatulence; Q187882 freckles; Q1350326 frostbite;
-    Q1981315 geographic tongue; Q684782 goose-flesh; Q133087 gout; Q1084600 hairy tongue; Q537297 heartburn;
-    Q58952 hiccups; Q187440 hives; Q6137278 housemaid’s knee; Q935781 hyperhidrosis; Q653971 indigestion;
-    Q1869874 insomnia; Q212021 kleptomania; Q1194557 laryngitis; Q769595 meibomian cyst; Q192077 melancholia;
-    Q309067 motion sickness; Q168403 myopia; Q1367423 nail-biting; Q510236 neurasthenia; Q202013 nosebleeds;
-    Q52851 plantar fasciitis; Q1269276 pompholyx; Q319595 presbyopia; Q565276 sciatica; Q163865 scurvy;
-    Q388626 sleepwalking; Q35830 sneezing; Q8363 Stendhal syndrome; Q202173 styes; Q649717 sunburn;
-    Q13258 synesthesia; Q2754884 tarantism; Q736776 tennis elbow; Q192309 tinnitus; Q615363 torticollis;
-    Q1660072 trench foot; Q2093127 trigger finger; Q13 triskaidekaphobia; Q10686316 vertigo; Q101971 warts;
-    Q182180 yawning; Q1786851 yellow nail syndrome
+    Q5114244 chronophobia; Q133696 colour blindness; Q167844 conjunctivitis; Q154558 corns;
+    Q2140711 dancing mania; Q117484 dandruff; Q5249152 decidophobia; Q3106901 exploding head syndrome;
+    Q160184 flatulence; Q187882 freckles; Q1350326 frostbite; Q1981315 geographic tongue;
+    Q684782 goose-flesh; Q133087 gout; Q1084600 hairy tongue; Q537297 heartburn; Q58952 hiccups;
+    Q187440 hives; Q6137278 housemaid’s knee; Q935781 hyperhidrosis; Q653971 indigestion; Q1869874 insomnia;
+    Q212021 kleptomania; Q85774959 koumpounophobia; Q1194557 laryngitis; Q30314092 mageirocophobia;
+    Q769595 meibomian cyst; Q192077 melancholia; Q309067 motion sickness; Q168403 myopia;
+    Q1367423 nail-biting; Q31172799 nephophobia; Q510236 neurasthenia; Q202013 nosebleeds;
+    Q17624380 papyrophobia; Q1644478 phobophobia; Q52851 plantar fasciitis; Q16379771 pogonophobia;
+    Q1269276 pompholyx; Q319595 presbyopia; Q565276 sciatica; Q163865 scurvy; Q388626 sleepwalking;
+    Q35830 sneezing; Q8363 Stendhal syndrome; Q202173 styes; Q649717 sunburn; Q13258 synesthesia;
+    Q2754884 tarantism; Q736776 tennis elbow; Q192309 tinnitus; Q615363 torticollis; Q1660072 trench foot;
+    Q2093127 trigger finger; Q13 triskaidekaphobia; Q10686316 vertigo; Q101971 warts; Q182180 yawning;
+    Q1786851 yellow nail syndrome
   `;
 
   const VIRTUES = `

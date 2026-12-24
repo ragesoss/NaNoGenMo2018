@@ -1,8 +1,8 @@
 /* Wiki: everything that comes over the wire.
  *
  * Wikidata supplies the orchid, the idea, the trade and the complaints. Wikimedia Commons
- * supplies the photograph, and Wikipedia can often say where the plant grows. All three
- * answer browsers directly, so there is no server, key or build step behind this page.
+ * supplies the picture, and Wikipedia can often say where the plant grows. All three answer
+ * browsers directly, so there is no server, key or build step behind this page.
  *
  * An entry is five Wikidata items and a seed. `draw` chooses five at random, and `load`
  * turns any five into a dossier that prose.js can write from. Nothing is shown here.
@@ -77,7 +77,7 @@
   // ---- Reading an item ---------------------------------------------------------------
 
   // Labels are typed by thousands of hands. Set them like the rest of the book.
-  const typeset = (text) => text.replace(/(^|[\s([])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s([])"/g, '$1“').replace(/"/g, '”').replace(/ - /g, ' – ');
+  const typeset = (text) => text.replace(/(^|[\s([])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s([])"/g, '$1“').replace(/"/g, '”').replace(/ - /g, ' – ').replace(/\b(\d{4})-(\d{4})\b/g, '$1–$2');
   const term = (terms) => typeset((terms?.en || terms?.mul)?.value || '');
   const article = (title) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
@@ -93,6 +93,14 @@
     const title = item.sitelinks?.enwiki?.title;
     const label = almanac.known.get(item.id) || term(item.labels);
     return { id: item.id, label, desc: book.prose.quotable(term(item.descriptions)), data, url: title ? article(title) : data };
+  }
+
+  // An ingredient, as it should look in the middle of a sentence. Ideas keep their capitals,
+  // but Wikidata also gives one to the odd Warden, and to Koumpounophobia.
+  function ingredient(kind, item) {
+    const it = thing(item);
+    if (kind !== 'virtue' && !almanac.known.has(item.id)) it.label = it.label.replace(/^\p{Lu}(?=\p{Ll}+$|ear of )/u, (c) => c.toLowerCase());
+    return it;
   }
 
   // Some ranges list a country and its provinces side by side. The country will do.
@@ -150,13 +158,16 @@
     return text && { text, url: article(title) };
   }
 
-  // ---- The photograph ----------------------------------------------------------------
+  // ---- The picture -------------------------------------------------------------------
 
   // Credits arrive as scraps of HTML. Parse them somewhere inert and keep the words.
   function credit(html) {
     const scrap = new DOMParser().parseFromString(html || '', 'text/html');
     scrap.querySelectorAll('style, script').forEach((n) => n.remove());
-    const text = scrap.body.textContent.replace(/\s+/g, ' ').replace(/\(\(([^()]*)\)\)/g, '($1)').replace(/^(?:photo(?:graph)?(?: by)?|author|own work by|user) ?: ?/i, '').trim();
+    const text = typeset(scrap.body.textContent.replace(/\s+/g, ' ').trim())
+      .replace(/^No machine-readable author provided\. (.+?) assumed \(.*$/, '$1').replace(/^The original uploader was (.+?) at \S+ Wikipedia\.?$/, '$1')
+      .replace(/\(\(([^()]*)\)\)/g, '($1)').replace(/ ?\[\d+\]$/, '').replace(/\.;/g, ';')
+      .replace(/^(?:photo(?:graph)?(?: by)?|author|own work by|user) ?: ?/i, '').trim();
     const href = scrap.querySelector('a[href]')?.getAttribute('href') || '';
     const url = web(href.startsWith('//') ? `https:${href}` : href);
     return { text: text.length > 70 ? `${text.slice(0, 68).replace(/\s+\S*$/, '')}…` : text, url };
@@ -166,16 +177,19 @@
   async function photograph(file) {
     const { query } = await ask(COMMONS, {
       action: 'query', prop: 'imageinfo', titles: `File:${file}`, redirects: '1',
-      iiprop: 'url|size|extmetadata', iiurlwidth: '960', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl', iiextmetadatalanguage: 'en',
+      iiprop: 'url|size|extmetadata', iiurlwidth: '960', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|Categories', iiextmetadatalanguage: 'en',
     });
     const info = query.pages[0]?.imageinfo?.[0];
     if (!info) throw new Error('no such photograph');
     const about = info.extmetadata || {};
     const { img, open } = await develop(info.thumburl || info.url);
+    // Many of the rarer orchids have never been photographed, only drawn or dried.
+    const filed = `${file}|${about.Categories?.value}`, year = /\b1[5-9]\d\d\b/.exec(about.DateTimeOriginal?.value);
     return {
+      old: /herbari|\b(?:holo|iso|lecto|syn)types?\b/i.test(filed) ? 'pressed' : /botanical (?:illustration|magazine)|engraving|lithograph/i.test(filed) || year?.[0] < 1930 ? 'engraved' : null,
       img, open, page: web(info.descriptionurl), thumb: web(info.thumburl || info.url),
       by: credit(about.Artist?.value),
-      licence: about.LicenseShortName && { text: credit(about.LicenseShortName.value).text, url: web(about.LicenseUrl?.value) },
+      licence: about.LicenseShortName && { text: credit(about.LicenseShortName.value).text.replace(/^Public domain$/, 'public domain'), url: web(about.LicenseUrl?.value) },
     };
   }
 
@@ -288,7 +302,7 @@
     const likely = hits.filter((hit) => (hit.snippet || '').split('\n').some(suits)).slice(0, 50);
     const found = likely.length ? await items(likely.map((hit) => hit.title), 'labels|descriptions|sitelinks') : new Map();
     const live = [...found.values()].filter((item) => !famous || item.sitelinks?.enwiki)
-      .map((item) => ({ id: item.id, label: thing(item).label, desc: term(item.descriptions) }))
+      .map((item) => ({ id: item.id, label: ingredient(kind, item).label, desc: term(item.descriptions) }))
       .filter(({ label, desc }) => label && suits(label) && tasteful(label, desc))
       .slice(0, 12);
     return shuffle([...live, ...shuffle(almanac[kind]).slice(0, Math.max(8, live.length))]);
@@ -340,14 +354,14 @@
     const parts = {};
     for (const kind of ['virtue', 'trade', 'malady', 'other']) {
       const item = found.get(ids[kind]);
-      const label = item && thing(item).label;
+      const label = item && ingredient(kind, item).label;
       // Links can be typed by hand. No entry is written about a real person, or about
       // anything that would not have been drawn in the first place.
       const person = item && values(item, 'P31').some((v) => v.id === 'Q5');
       if (!label || person || !(almanac.known.has(item.id) || tasteful(label, term(item.descriptions)))) {
         throw Object.assign(new Error('That page has been withdrawn.'), { lost: true });
       }
-      parts[kind] = thing(item);
+      parts[kind] = ingredient(kind, item);
       if (kind !== 'other') tell(kind, label);
     }
 
@@ -368,5 +382,5 @@
     return { ids: { ...ids, orchid: plant.id }, orchid: plant, ...parts, photo };
   }
 
-  book.wiki = { draw, load, habitat, credit };
+  book.wiki = { draw, load, picture, habitat, credit };
 })(globalThis.OrchidCures ||= {});

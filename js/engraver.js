@@ -137,8 +137,9 @@
 
   const size = (img) => [img.naturalWidth || img.width, img.naturalHeight || img.height];
 
-  // Everything the page needs to know about a photograph, independent of plate shape.
-  function read(img) {
+  // Everything the page needs to know about a picture, independent of plate shape. `old` says
+  // that it is thought to be a page from an old book, or a sheet from a herbarium.
+  function read(img, old = false) {
     const [wide, high] = size(img), scale = 150 / Math.max(wide, high);
     const w = Math.max(24, Math.round(wide * scale)), h = Math.max(24, Math.round(high * scale));
     const rgba = pixels(img, w, h);
@@ -150,8 +151,12 @@
       if (map[i] > 0.45) flower.push([...p, map[i] ** 2]);
       else if (map[i] < 0.35) surround.push([...p, 1 - map[i]]);
     }
-    const colours = cluster(flower.length > 40 ? flower : surround, 6);
     const ground = cluster(surround.length > 40 ? surround : flower, 2)[0];
+    // Such a page has been engraved once already, and does not need doing again.
+    const paint = painted(lab, ground), tinted = paint.length > 0.03 * w * h;
+    const drawn = ground[0] > 0.7 && (!tinted || (old && margins(lab, w, h, ground) > 0.4));
+    const petals = drawn && tinted ? paint.map((i) => [lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2], 0.2 + map[i] ** 2]) : flower;
+    const colours = cluster(petals.length > 40 ? petals : surround, 6);
     const chroma = (c) => Math.hypot(c[1], c[2]);
     const heaviest = Math.max(...colours.map((c) => c[3]));
     // The bloom is the colour you would name if asked: vivid first, common second, and the
@@ -161,19 +166,31 @@
     const shining = (c) => 0.5 * Math.max(0, c[0] - Math.max(0.78, ground[0] + 0.2));
     const vivid = (c) => (chroma(c) + shining(c) + 0.012) * Math.sqrt(c[3] / heaviest) * (c[0] < 0.25 ? 0.5 : 1) * (leafy(c) ? 0.35 : 1);
     const bloom = [...colours].sort((a, b) => vivid(b) - vivid(a))[0];
-    return { width: w, height: h, map, colours, bloom, ground, drawn: isDrawing(lab, ground) };
+    return { width: w, height: h, map, colours, bloom, ground, drawn, tinted };
   }
 
-  // The pictures of the rarer orchids are often pages from old books. A drawing has no colour
-  // but the paper’s own, going darker where there is ink.
-  function isDrawing(lab, paper) {
-    const n = lab.length / 3;
-    let coloured = 0;
-    for (let i = 0; i < n; i++) {
+  // Ink only makes the paper darker. Whatever is of another colour has been painted, and these
+  // are the pixels where it is.
+  function painted(lab, paper) {
+    const found = [];
+    for (let i = 0; i < lab.length / 3; i++) {
       const shade = lab[i * 3] / paper[0];
-      if (Math.hypot(lab[i * 3 + 1] - paper[1] * shade, lab[i * 3 + 2] - paper[2] * shade) > 0.03) coloured++;
+      if (Math.hypot(lab[i * 3 + 1] - paper[1] * shade, lab[i * 3 + 2] - paper[2] * shade) > 0.03) found.push(i);
     }
-    return paper[0] > 0.75 && coloured / n < 0.03;
+    return found;
+  }
+
+  // How much of the edge of the picture is bare paper.
+  function margins(lab, w, h, paper) {
+    const rim = Math.max(2, Math.round(Math.min(w, h) * 0.05));
+    let edge = 0, bare = 0;
+    for (let i = 0; i < w * h; i++) {
+      const x = i % w, y = (i - x) / w;
+      if (x >= rim && y >= rim && x < w - rim && y < h - rim) continue;
+      edge++;
+      if (lab[i * 3] > paper[0] - 0.15 && Math.hypot(lab[i * 3 + 1] - paper[1], lab[i * 3 + 2] - paper[2]) < 0.04) bare++;
+    }
+    return bare / edge;
   }
 
   // Choose the part of the photograph that fills a plate of this shape with the most flower.

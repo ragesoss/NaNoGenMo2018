@@ -61,12 +61,16 @@
   async function prepare(ids, tell) {
     const dossier = await wiki.load(ids, tell);
     if (dossier.photo?.open) {
-      try { dossier.reading = engraver.read(dossier.photo.img); } catch { dossier.photo.open = false; }
+      try { dossier.reading = engraver.read(dossier.photo.img, Boolean(dossier.photo.old)); } catch { dossier.photo.open = false; }
     }
-    // The colour of old paper says nothing about the flower drawn on it.
-    if (dossier.reading && !dossier.reading.drawn) {
+    const { photo, reading } = dossier;
+    // A page from an old book has been engraved once already, and is hung as it is. So is a
+    // picture that the browser may look at but not measure.
+    if (photo && (!reading || reading.drawn)) photo.hung = (reading && photo.old) || 'found';
+    // The colour of old paper says nothing about a flower that was only drawn on it.
+    if (reading && (reading.tinted || !reading.drawn)) {
       const name = (c) => words.werner(c, engraver.oklab);
-      dossier.colours = { bloom: name(dossier.reading.bloom), ground: name(dossier.reading.ground), all: dossier.reading.colours.map(name) };
+      dossier.colours = { bloom: name(reading.bloom), ground: name(reading.ground), all: reading.colours.map(name) };
     }
     return dossier;
   }
@@ -289,7 +293,7 @@
   // Hang the plate for a dossier. Resolves to a finished engraving, if there is to be one.
   let plates = 0;
   async function plate(dossier, uncovered) {
-    const { photo, orchid } = dossier, drawn = Boolean(dossier.reading?.drawn), real = Boolean(dossier.reading) && !drawn;
+    const { photo, orchid } = dossier, real = Boolean(photo && !photo.hung);
     const random = chance(`${orchid.id} plate`);
     const img = real ? photo.img : photo ? null : engraver.imagine(random);
     const reading = dossier.reading || (img && engraver.read(img));
@@ -298,11 +302,10 @@
     $('frame').classList.toggle('pair', real);
     bare(real ? uncovered : Boolean(photo));
     if (img) return press(img, reading, random, real ? photo.img : null);
-    // A drawing has been engraved once already, and is hung whole on a sheet of its own paper.
-    // A photograph that may be looked at but not measured has to be hung as it is, too.
     plates++;
     const hung = mount(photo.img);
-    if (drawn) {
+    if (reading) {
+      // All of it, on a sheet of its own paper.
       hung.classList.add('drawn');
       hung.style.background = swatch(reading.ground);
     }
@@ -322,7 +325,7 @@
     return done;
   }
 
-  // A photograph, cropped to match its engraving.
+  // A picture, cropped to match its engraving.
   function mount(img, crop) {
     const w = img.naturalWidth, h = img.naturalHeight;
     img.alt = '';
@@ -336,14 +339,14 @@
   function label(dossier, reading) {
     const { orchid, photo, colours } = dossier;
     const caption = $('label');
-    const credit = photo && el('p.credit', {}, reading?.drawn ? 'Already engraved, by ' : 'After a picture by ',
+    const credit = photo && el('p.credit', {}, `${prose.thanks(photo)} `,
       photo.by.url ? link(photo.by.text || 'an unrecorded hand', photo.by.url) : photo.by.text || 'an unrecorded hand',
-      photo.licence ? [', ', photo.licence.url ? link(photo.licence.text, photo.licence.url) : photo.licence.text] : null, ', ', link('Wikimedia Commons', photo.page));
+      photo.licence ? [', ', el(photo.licence.text.length < 20 ? 'span.whole' : 'span', {}, photo.licence.url ? link(photo.licence.text, photo.licence.url) : photo.licence.text)] : null, ', ', link('Wikimedia Commons', photo.page));
     caption.replaceChildren(...[
       reading && el('ul.swatches', { 'aria-hidden': 'true' }, reading.colours.map((c) => el('li', { style: `background:${swatch(c)}` }))),
       el('p.binomial', {}, el('em', {}, orchid.name)),
-      colours ? el('p.tint', {}, colours.bloom === colours.ground ? colours.bloom.name : `${colours.bloom.name} on ${colours.ground.name}`) : null,
-      reading && photo && !reading.drawn ? el('button', { type: 'button', id: 'compare', 'aria-pressed': 'false', onclick: compare }, 'See the original') : null,
+      colours ? el('p.tint', {}, colours.bloom === colours.ground ? colours.bloom.name : `${colours.bloom.name} on ${photo.hung ? 'old paper' : colours.ground.name}`) : null,
+      photo && !photo.hung ? el('button', { type: 'button', id: 'compare', 'aria-pressed': 'false', onclick: compare }, 'See the original') : null,
       credit || el('p.credit', {}, 'Nobody has lent a picture, so this plate is a guess.'),
     ].filter(Boolean));
     caption.hidden = false;

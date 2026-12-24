@@ -165,11 +165,11 @@
     'autis', 'asperger', 'intellectual(?:ly)? (?:disab|impair)', 'retard', 'dementia', 'alzheimer', 'parkinson', 'huntington', 'sclerosis', 'dystroph', 'cystic fibrosis', 'palsy',
     'dactyl', 'phalang', 'malform', 'hereditar', 'familial', 'genetic (?:dis|cond|anom|mut)', 'chemotherap', 'trisom', 'chromosom', 'deletion', 'duplication', 'monosom', 'down syndrome', 'congenital', 'birth', 'foet', 'fetal', 'fetus', 'neonat', 'infants?\\b', 'newborn', 'child', 'paediatr', 'pediatr', 'juvenile', 'pregnan', 'abort', 'miscarr', 'matern', 'obstetr',
     '\\bhiv\\b', 'aids', 'ebola', 'covid', 'coronavirus', '\\bsars\\b', 'smallpox', 'cholera', 'plague', 'leprosy', 'tubercul', 'malaria', 'polio', 'rabies', 'measles', 'hepatitis',
-    'suicid', 'self-harm', 'depressi', 'schizo', 'bipolar', 'psychos[ei]', 'anorexi', 'bulimi', 'addict', 'alcohol', 'overdose', 'opioid', 'abuse', 'trauma', '\\brap(?:e|es|ed|ist|ists)\\b', 'sexual', '\\bpa?edo', 'gender', 'homosex', 'transsex', 'genital', 'penis', 'vagin', 'erectil', '\\banal\\b', '\\banus\\b', 'menstr', 'orgasm', '\\berotic', 'fetish', 'cuckold', 'jizz',
-    'lethal', 'fatal', 'death', 'dead', 'mortal', 'terminal', '\\bstroke\\b', 'infarct', 'heart failure', 'cardiac', 'aneurysm', 'embol', 'sepsis', 'gangren', 'amputat', 'atroph', 'paraly', 'encephal', 'epilep', 'seizure', 'coma\\b',
+    'suicid', 'self-harm', 'depressi', 'schizo', 'bipolar', 'delusion', 'dysmorph', 'herpe', 'psychos[ei]', 'anorexi', 'bulimi', 'addict', 'alcohol', 'overdose', 'opioid', 'abuse', 'trauma', '\\brap(?:e|es|ed|ist|ists)\\b', 'sexual', '\\bpa?edo', 'gender', 'homosex', 'transsex', 'genital', 'penis', 'vagin', 'erectil', '\\banal\\b', '\\banus\\b', 'menstr', 'orgasm', '\\berot(?:ic|o)', 'fetish', 'cuckold', 'jizz', 'coproph', '\\bfa?ec(?:es|al)', 'defecat',
+    'lethal', 'fatal', 'death', 'dead', 'mortal', 'terminal', '\\bstroke\\b', 'infarct', 'heart failure', 'cardiac', 'aneurysm', 'embol', 'sepsis', 'gangren', 'amputat', '\\batroph', 'hemiatroph', 'paraly', 'encephal', 'epilep', 'seizure', 'coma\\b',
     'violen', 'murder', 'homicid', 'war crime', 'poverty', 'famine', 'starv', 'refugee', 'homeless', 'hitler', 'mussolini', 'stalin',
     'nazi', 'führer', 'fuhrer', 'fascis', 'genocid', 'holocaust', 'antisemit', 'racis', 'racial', '^races?$', 'slurs?\\b', 'apartheid', 'lynch', 'pogrom', 'colonial', 'terror', 'jihad', 'massacre', 'torture', 'execution', 'slave', 'slavery', 'traffick', 'prostitut', 'courtesan', 'concubin', 'eunuch', 'castrat', '\\bpimps?\\b', 'porn', 'camp guard',
-    'diabet', 'cleft', 'clubfoot', '(?:homo|trans|bi|lesbo|xeno|islamo|judeo|negro|afro|russo|sino|gynaeco|gyneco|gyno|queer|geronto|ephebi|sero|franco|germano|hispano|anglo|polono|turko|indo|helleno|luso|armeno|serbo|perso|arabo|ukraino|zigano|romani?|fat ?)phob', 'prejudic', 'discriminat', 'hostility', 'racialis', 'suprem', 'zionis',
+    'diabet', 'cleft', 'clubfoot', '(?:homo|trans|bi|lesbo|xeno|islamo|judeo|negro|afro|russo|sino|gynaeco|gyneco|gyno|gyne|hoplo|queer|geronto|ephebi|sero|franco|germano|hispano|anglo|polono|turko|indo|helleno|luso|armeno|serbo|perso|arabo|ukraino|zigano|romani?|fat ?)phob', 'prejudic', 'discriminat', 'hostility', 'racialis', 'ethnic', 'suprem', 'zionis',
     'religio', 'theolog', 'sacred', '\\bdivine\\b', 'deity', 'goddess', 'worship', 'prayer', 'buddh', 'confuci', 'fitna', 'krishna', 'sanskrit',
     '\\bjew(?:s|ish)?\\b', 'judai', 'muslim', 'islam', 'christian', 'hindu', 'sikh', 'gypsy', 'negro', 'aborigin', 'indigenous', 'tribal', 'native american', '\\bcastes?\\b', 'untouchable',
   ].join('|'), 'i');
@@ -180,6 +180,7 @@
   // Patrick Syme, "Werner's Nomenclature of Colours" (2nd ed., 1821): name, printed colour,
   // and where to see it among animals, vegetables and minerals. Darwin took a copy on the
   // Beagle. Swatch values from the digitised plates by way of the color-name-lists package.
+  // Rose Red and Bluish Lilac Purple are left out, having faded until nobody would know them.
   const WERNER = `
     Snow White|f1e9cd|Breast of the black-headed Gull|Snow-Drop|Carrara Marble and Calc Sinter
     Reddish White|f2e7cf|Egg of Grey Linnet|Back of the Christmas Rose|Porcelain Earth
@@ -215,7 +216,6 @@
     Verditter Blue|6fb5a8|||Lenticular Ore
     Greenish Blue|719ba2||Great Fennel Flower|Turquoise or Fluor Spar
     Greyish Blue|8aa1a6|Back of Blue Titmouse|Small Fennel Flower|Iron Earth
-    Bluish Lilac Purple|d0d5d3|Male of the Libellula Depressa|Blue Lilac|Lepidolite
     Bluish Purple|8590ae|Papilio Argeotus|Parts of White and Purple Crocus|
     Violet Purple|3a2f52||Purple Aster|Amethyst
     Pansy Purple|39334a|Chrysomela Goettingensis|Sweet-scented Violet|Derbyshire Spar
@@ -269,7 +269,6 @@
     Aurora Red|cd6d57|Vent Coverts of Pied Wood-Pecker|Red on the Naked Apple|Red Orpiment
     Arterial Blood Red|711518|Head of the Cock Gold-finch|Corn Poppy|
     Flesh Red|e9c49d||Larkspur|Heavy Spar
-    Rose Red|eedac3||Common Garden Rose|Figure Stone
     Peach-blossom Red|eecfbf||Peach Blossom|Red Cobalt Ore
     Carmine Red|ce536b||Raspberry|Oriental Ruby
     Lake Red|b74a70||Red Tulip|Spinel
@@ -295,12 +294,21 @@
     return { name, hex: `#${hex}`, animal, vegetable, mineral };
   });
 
+  // The paper has yellowed since 1821 and the whites with it, so those go by Syme's recipes
+  // instead: each is Snow White with “a very little” of something, here by its hue.
+  const TINGES = [[50, 'Reddish'], [78, 'Orange-coloured'], [106, 'Yellowish'], [190, 'Greenish'], [275, 'Skimmed-milk'], [330, 'Purplish'], [360, 'Reddish']];
+
   // Nearest of Werner's colours to a point in OKLab. The plates have no really vivid
   // purple, so a wrong hue counts for much more than a wrong strength: an orchid that
   // outshines the book should still be called purple.
   function werner([L, a, b], oklab) {
     let best = null, near = Infinity;
     const chroma = Math.hypot(a, b);
+    if (L > 0.84 && chroma < 0.03) {
+      const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+      const tinge = chroma > 0.008 ? TINGES.find(([end]) => hue <= end)[1] : L > 0.9 ? 'Snow' : 'Greyish';
+      return WERNER.find((c) => c.name === `${tinge} White`);
+    }
     for (const c of WERNER) {
       c.lab ||= oklab(...[1, 3, 5].map((i) => parseInt(c.hex.slice(i, i + 2), 16)));
       const [l, p, q] = c.lab, strength = Math.hypot(p, q);

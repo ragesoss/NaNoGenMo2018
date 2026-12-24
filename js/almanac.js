@@ -74,19 +74,30 @@
     Q33378 Zeno’s paradoxes
   `;
 
-  // Somewhere to turn when no search is answering at all.
+  // Orchids that have sat for a good photograph. The first page of a visit comes from here, since
+  // somebody is waiting for it, and so does every page if no search is answering at all.
   const ORCHIDS = `
     Q158118 Anacamptis pyramidalis; Q133818 Angraecum sesquipedale; Q15111744 Arundina graminifolia;
-    Q159003 Bletilla striata; Q2855342 Caladenia flava; Q935165 Cattleya labiata; Q2212913 Cymbidium ensifolium;
-    Q156124 Cypripedium calceolus; Q737615 Dactylorhiza maculata; Q3015993 Diuris corymbosa;
-    Q5304734 Dracula vampira; Q1945727 Encyclia cordigera; Q157426 Epipactis helleborine;
-    Q158922 Epipogium aphyllum; Q157890 Goodyera repens; Q157442 Gymnadenia conopsea;
-    Q159296 Himantoglossum hircinum; Q6527308 Lepanthes guatemalensis; Q5230920 Lepanthes stenophylla;
-    Q157441 Neottia nidus-avis; Q159291 Ophrys apifera; Q828375 Ophrys bertolonii; Q1260073 Ophrys bombyliflora;
-    Q900777 Ophrys fusca; Q157435 Orchis mascula; Q161518 Orchis simia; Q2245154 Paphiopedilum villosum;
-    Q1069597 Phalaenopsis amabilis; Q157433 Platanthera bifolia; Q1314648 Prosthechea cochleata;
-    Q7256922 Pterostylis curta; Q1235327 Serapias lingua; Q159283 Spiranthes spiralis;
-    Q1615552 Stanhopea tigrina; Q7224923 Vanilla planifolia
+    Q159003 Bletilla striata; Q500618 Brassavola nodosa; Q1595652 Bulbophyllum lobbii;
+    Q1610215 Bulbophyllum medusae; Q5368589 Caladenia brunonis; Q2855342 Caladenia flava;
+    Q2933761 Caleana major; Q5051525 Catasetum pileatum; Q5054128 Cattleya coccinea;
+    Q935165 Cattleya labiata; Q369006 Cattleya trianae; Q2673410 Coelogyne cristata;
+    Q5191071 Cryptostylis subulata; Q2212913 Cymbidium ensifolium; Q744706 Cypripedium acaule;
+    Q977605 Cypripedium reginae; Q3387434 Dendrobium kingianum; Q636713 Dendrobium nobile;
+    Q2743970 Dendrophylax lindenii; Q1601353 Disa uniflora; Q3015993 Diuris corymbosa;
+    Q5304734 Dracula vampira; Q5382801 Epidendrum radicans; Q158922 Epipogium aphyllum;
+    Q3006235 Grammatophyllum speciosum; Q157442 Gymnadenia conopsea; Q142443 Laelia anceps;
+    Q5230920 Lepanthes stenophylla; Q6782943 Masdevallia veitchiana; Q6795542 Maxillaria tenuifolia;
+    Q159291 Ophrys apifera; Q828375 Ophrys bertolonii; Q1260073 Ophrys bombyliflora; Q900777 Ophrys fusca;
+    Q158927 Ophrys insectifera; Q1974931 Ophrys speculum; Q1315197 Orchis italica; Q157435 Orchis mascula;
+    Q161518 Orchis simia; Q1944119 Paphiopedilum callosum; Q2700671 Paphiopedilum rothschildianum;
+    Q2245154 Paphiopedilum villosum; Q1069597 Phalaenopsis amabilis; Q1312983 Phragmipedium besseae;
+    Q157433 Platanthera bifolia; Q1314648 Prosthechea cochleata; Q9064087 Psychopsis papilio;
+    Q7256922 Pterostylis curta; Q1055281 Renanthera imschootiana; Q5224297 Restrepia antennifera;
+    Q2214916 Rhynchostylis gigantea; Q1235327 Serapias lingua; Q7550191 Sobralia macrantha;
+    Q2212462 Spathoglottis plicata; Q1615552 Stanhopea tigrina; Q7781137 Thelymitra crinita;
+    Q6615695 Thelymitra ixioides; Q159284 Traunsteinera globosa; Q135323 Vanda coerulea;
+    Q22062147 Vanda falcata; Q7224923 Vanilla planifolia; Q15475631 Zygopetalum maculatum
   `;
 
   // Orchid genera, with roughly how many of their species have been photographed. A random

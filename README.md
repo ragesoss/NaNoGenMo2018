@@ -16,13 +16,13 @@ To put it on the web, turn on GitHub Pages for this repository (Settings → Pag
 - **Only what is true** (or `t`) fades out everything invented and shows the original picture instead of the engraving. About a tenth of a typical page survives. Whatever is true is a link to where you can check it.
 - **See also** keeps one ingredient and changes the rest.
 - **Your edition** binds every entry you open into a copy of your own. Download it as an EPUB, plates and all. At 50,000 words it counts as a novel.
-- The address of a page is its formula: five Wikidata items and a seed. The same address opens at the same entry for everybody, until somebody edits the jokes.
+- The address of a page is its formula: five Wikidata items and a seed. The same address opens at the same entry for everybody, until somebody edits the jokes or the facts.
 
 ## How a page is made
 
-1. `js/wiki.js` draws an orchid (a random genus, then a random species in it that has a picture), an idea, a trade and two complaints. Half of the ideas, trades and complaints come from random Wikidata searches and half from a hand-picked list, which keeps a run of dull luck short. Grave illnesses and other people’s misfortunes are passed over.
+1. `js/wiki.js` draws an orchid, an idea, a trade and two complaints. The orchid is a random species from a random genus, except on the first page of a visit, when somebody is waiting and it comes from a short list of photogenic ones. Half of the ideas, trades and complaints come from random Wikidata searches and half from a hand-picked list, which keeps a run of dull luck short. Grave illnesses and other people’s misfortunes are passed over.
 2. It looks up what is known about them: who named the plant and when, where it grows, what gardeners call it, whether it is endangered, what the trade was. If Wikidata does not answer, it asks Wikimedia Commons, which can read the same items.
-3. `js/engraver.js` finds the flower in the picture, measures its colours, and rebuilds it from about 560 translucent triangles, the way [`primitive`](https://github.com/fogleman/primitive) does. The colours dye the page, and are named after the nearest in *Werner’s Nomenclature of Colours* (1821). Rare orchids are often illustrated by a page from an old book. That has been engraved once already, so it is hung as it is.
+3. `js/engraver.js` finds the flower in the picture, measures its colours, and rebuilds it from about 560 translucent triangles, the way [`primitive`](https://github.com/fogleman/primitive) does. The colours dye the page, and are named after the nearest in *Werner’s Nomenclature of Colours* (1821). Many rare orchids have only ever been drawn, and are illustrated by a page from an old book. That has been engraved once already, so it is hung as it is. The draw leans towards photographs, so that this does not happen on every other page.
 4. `js/prose.js` picks a form (tincture, snuff, plaster), a real but unsuitable process (cupellation, gold panning), and a school of cure, which decides what the remedy actually does: bring the complaint on, swap it for another, put it off until Michaelmas, move it to the other leg. The history, trial, cautions and testimonial follow from that, so the page keeps to one story.
 5. `js/app.js` drafts the entry forty times and keeps the one least like what you have just been reading.
 

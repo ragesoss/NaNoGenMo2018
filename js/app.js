@@ -121,7 +121,7 @@
       if (turn !== turning) return;
       if (!dossier) {
         const tell = gather(turn);
-        dossier = await prepare(await wiki.draw(held, tell), tell);
+        dossier = await prepare(await wiki.draw(held || { quick: true }, tell), tell);
       }
       if (turn !== turning) return;
       const seed = freshSeed(dossier), where = address(dossier.ids, seed);
@@ -345,7 +345,7 @@
     caption.replaceChildren(...[
       reading && el('ul.swatches', { 'aria-hidden': 'true' }, reading.colours.map((c) => el('li', { style: `background:${swatch(c)}` }))),
       el('p.binomial', {}, el('em', {}, orchid.name)),
-      colours ? el('p.tint', {}, colours.bloom === colours.ground ? colours.bloom.name : `${colours.bloom.name} on ${photo.hung ? 'old paper' : colours.ground.name}`) : null,
+      colours ? el('p.tint', {}, colours.bloom.name, photo.hung ? ' on old paper' : colours.ground === colours.bloom ? null : ` on ${colours.ground.name}`) : null,
       photo && !photo.hung ? el('button', { type: 'button', id: 'compare', 'aria-pressed': 'false', onclick: compare }, 'See the original') : null,
       credit || el('p.credit', {}, 'Nobody has lent a picture, so this plate is a guess.'),
     ].filter(Boolean));

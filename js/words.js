@@ -55,6 +55,9 @@
     return words.join(' ') + tail;
   }
 
+  // Complaints come singly (gout) or in numbers (corns), and a few only sound as if they did.
+  const them = (label) => (/(?:[^sui]s|teeth|feet|lice)$/i.test(label) && !/(?:rabies|scabies|caries|etes|mumps|measles|shingles|rickets)$/i.test(label) ? 'them' : 'it');
+
   function article(phrase) {
     const w = phrase.toLowerCase().replace(/^[^\p{L}]+/u, '');
     if (/^(?:hour|honest|heir|honou?r)/.test(w)) return 'an';
@@ -319,5 +322,5 @@
     return best;
   }
 
-  book.words = { titleCase, capital, plural, article, place, genitive, meaning, roman, tasteful, werner };
+  book.words = { titleCase, capital, plural, them, article, place, genitive, meaning, roman, tasteful, werner };
 })(globalThis.OrchidCures ||= {});

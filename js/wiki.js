@@ -77,7 +77,7 @@
   // ---- Reading an item ---------------------------------------------------------------
 
   // Labels are typed by thousands of hands. Set them like the rest of the book.
-  const typeset = (text) => text.replace(/(^|[\s([])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s([])"/g, '$1“').replace(/"/g, '”').replace(/ - /g, ' – ').replace(/\b(\d{4})-(\d{4})\b/g, '$1–$2');
+  const typeset = (text) => text.replace(/(^|[\s([])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s([])"/g, '$1“').replace(/"/g, '”').replace(/\b(\d{4}) ?[-–—] ?(\d{4})\b/g, '$1–$2').replace(/ - /g, ' – ');
   const term = (terms) => typeset((terms?.en || terms?.mul)?.value || '');
   const article = (title) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
@@ -96,10 +96,13 @@
   }
 
   // An ingredient, as it should look in the middle of a sentence. Ideas keep their capitals,
-  // but Wikidata also gives one to the odd Warden, and to Koumpounophobia.
+  // but Wikidata also gives one to the odd Warden, and to Koumpounophobia. And an idea has to
+  // be a noun, about which Wikipedia is strict: there, “vulgar” is Vulgarism.
   function ingredient(kind, item) {
     const it = thing(item);
-    if (kind !== 'virtue' && !almanac.known.has(item.id)) it.label = it.label.replace(/^\p{Lu}(?=\p{Ll}+$|ear of )/u, (c) => c.toLowerCase());
+    if (almanac.known.has(item.id)) return it;
+    if (kind !== 'virtue') it.label = it.label.replace(/^\p{Lu}(?=\p{Ll}+$|ear of )/u, (c) => c.toLowerCase());
+    else if (new RegExp(`^${it.label}\\p{Ll}+$`, 'iu').test(item.sitelinks?.enwiki?.title)) it.label = item.sitelinks.enwiki.title;
     return it;
   }
 
@@ -109,8 +112,12 @@
     return places.map((p) => ({ ...p, label: bare(p) })).filter((p, _, all) => !all.some((q) => q.id !== p.id && p.desc?.includes(q.label)));
   }
 
+  // Many of the rarer orchids have never been photographed, only drawn. The name of a file
+  // usually gives away the book that it came out of.
+  const BOOK = /\b(?:pl(?:ate)?|tab|tafel|taf|fig)\b\.? ?\d|\bfl(?:ora)?\.? ?br|nordens flora|botanical|of botany|icones|xenia|illustrat|engraving|lithograph|drawing|artwork|herbari|\b(?:holo|iso|lecto|syn)types?\b/i;
+
   function orchid(item) {
-    const naming = claims(item, 'P225')[0];
+    const naming = claims(item, 'P225')[0], pictures = values(item, 'P18');
     if (!naming) return null;
     const qualifier = (p) => (naming.qualifiers?.[p] || []).map((s) => s.datavalue?.value).filter(Boolean);
     const endemic = values(item, 'P183').map((v) => v.id);
@@ -119,7 +126,7 @@
       name: naming.mainsnak.datavalue.value,
       genus: almanac.genera.find((g) => g.name === naming.mainsnak.datavalue.value.split(' ')[0]),
       wikipedia: item.sitelinks?.enwiki?.title,
-      photo: values(item, 'P18')[0],
+      photo: pictures.find((file) => !BOOK.test(file)) || pictures[0],
       year: Number(qualifier('P574')[0]?.time.slice(1, 5)) || null,
       common: typeset(values(item, 'P1843').find((v) => v.language === 'en')?.text || ''),
       endemic: endemic.length > 0,
@@ -164,13 +171,16 @@
   function credit(html) {
     const scrap = new DOMParser().parseFromString(html || '', 'text/html');
     scrap.querySelectorAll('style, script').forEach((n) => n.remove());
-    const text = typeset(scrap.body.textContent.replace(/\s+/g, ' ').trim())
-      .replace(/^No machine-readable author provided\. (.+?) assumed \(.*$/, '$1').replace(/^The original uploader was (.+?) at \S+ Wikipedia\.?$/, '$1')
-      .replace(/\(\(([^()]*)\)\)/g, '($1)').replace(/ ?\[\d+\]$/, '').replace(/\.;/g, ';')
+    scrap.querySelectorAll('br').forEach((n) => n.replaceWith('\u2028'));
+    // One line for each person, and the last is often whoever wrote about the picture.
+    const lines = scrap.body.textContent.split('\u2028').map((line) => line.replace(/\s+/g, ' ').trim().replace(/[,;]$/, ''));
+    const text = typeset(lines.filter((line, i) => line && !(i && /^(?:description|text) by /i.test(line))).join(', '))
+      .replace(/^No machine-readable author provided\. (.+?) assumed \(.*$/, '$1').replace(/^(?:The )?original uploader was (.+?) at \S+(?: Wikipedia)?\.?$/i, '$1').replace(/^\(Automated conversion\)$/, '')
+      .replace(/\(\(([^()]*)\)\)/g, '($1)').replace(/ ?\[\d+\]$/, '').replace(/\.;/g, ';').replace(/\( /g, '(')
       .replace(/^(?:photo(?:graph)?(?: by)?|author|own work by|user) ?: ?/i, '').trim();
     const href = scrap.querySelector('a[href]')?.getAttribute('href') || '';
     const url = web(href.startsWith('//') ? `https:${href}` : href);
-    return { text: text.length > 70 ? `${text.slice(0, 68).replace(/\s+\S*$/, '')}…` : text, url };
+    return { text: text.length > 100 ? `${text.slice(0, 98).replace(/[\s,;:]+\S*$/, '')}…` : text, url };
   }
   const web = (url) => (/^https?:\/\//i.test(url || '') ? url : null);
 
@@ -183,7 +193,6 @@
     if (!info) throw new Error('no such photograph');
     const about = info.extmetadata || {};
     const { img, open } = await develop(info.thumburl || info.url);
-    // Many of the rarer orchids have never been photographed, only drawn or dried.
     const filed = `${file}|${about.Categories?.value}`, year = /\b1[5-9]\d\d\b/.exec(about.DateTimeOriginal?.value);
     return {
       old: /herbari|\b(?:holo|iso|lecto|syn)types?\b/i.test(filed) ? 'pressed' : /botanical (?:illustration|magazine)|engraving|lithograph/i.test(filed) || year?.[0] < 1930 ? 'engraved' : null,
@@ -235,9 +244,12 @@
   }
 
   // Ask Wikidata for things whose parent is the genus, whose rank is species, and which have
-  // a picture.
+  // a picture. Drawings are welcome, but not on every other page, so three times in four the
+  // choice is among flowers that somebody has photographed.
   async function fromWikidata({ id }) {
-    return (await search(`haswbstatement:P171=${id} haswbstatement:P105=Q7432 haswbstatement:P18`, 50)).map((hit) => hit.title);
+    const { query } = await ask(WIKIDATA, { action: 'query', generator: 'search', gsrsearch: `haswbstatement:P171=${id} haswbstatement:P105=Q7432 haswbstatement:P18`, gsrnamespace: '0', gsrsort: 'random', gsrlimit: '50', prop: 'images', imlimit: 'max' }, 2);
+    const all = query?.pages || [], living = all.filter((p) => p.images?.some((file) => !BOOK.test(file.title)));
+    return (living.length && Math.random() < 0.75 ? living : all).map((p) => p.title);
   }
   // Or look through the genus’s drawer at Commons, where most species with a photograph
   // have a category and many of those know their Wikidata item.
@@ -260,8 +272,10 @@
         source = fromCommons;
       }
     }
-    return remember(any(almanac.orchids.filter(({ id }) => fresh(id)).concat(almanac.orchids[0])).id);
+    return favourite();
   }
+  // One that everybody has photographed, for when there is no time to look for another.
+  const favourite = () => remember(any(almanac.orchids.filter(({ id }) => fresh(id)).concat(almanac.orchids[0])).id);
 
   // Ideas, trades and complaints are dealt from a deck: half drawn at random from Wikidata
   // and half from the almanac, so that a run of dull luck never lasts long.
@@ -328,7 +342,7 @@
   async function draw(held = {}, tell = () => {}) {
     const get = async (kind, choose) => { const card = held[kind] ? { id: held[kind] } : await choose(); if (card.label) tell(kind, card.label); return card.id; };
     const [plant, virtue, trade, malady] = await Promise.all([
-      get('orchid', async () => ({ id: await anOrchid(held.genus) })),
+      get('orchid', async () => ({ id: held.quick ? favourite() : await anOrchid(held.genus) })),
       get('virtue', () => deal('virtue')),
       get('trade', () => deal('trade')),
       get('malady', () => deal('malady')),

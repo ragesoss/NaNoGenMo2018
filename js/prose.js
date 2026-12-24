@@ -12,7 +12,7 @@
 (function (book) {
   'use strict';
 
-  const { titleCase, capital, plural, article, place, genitive, meaning, roman } = book.words;
+  const { titleCase, capital, plural, them, article, place, genitive, meaning, roman } = book.words;
 
   // A piece of text is an array of strings and marked spans, { text, real?, note?, em?, sign? }.
   // `say` builds one from a template literal, so that the prose below can be read as prose.
@@ -224,8 +224,8 @@
   const SCHOOLS = [
     { key: 'induces', weight: 4, given: (e) => say`to bring on ${e.M}`,
       action: [
-        (e) => say`It is no use asking ${e.R} to relieve ${e.M}. ${first(e.R)} brings it on, promptly and in full, on the principle that a patient who has a thing can no longer catch it.`,
-        (e) => say`The action is the reverse of what most patients expect. Taken in good health, ${e.R} produces ${e.M} by the evening. Patients who have it already notice no change, and are usually the better pleased.`,
+        (e) => say`It is no use asking ${e.R} to relieve ${e.M}. ${first(e.R)} brings ${e.Mit} on, promptly and in full, on the principle that a patient who has a thing can no longer catch it.`,
+        (e) => say`The action is the reverse of what most patients expect. Taken in good health, ${e.R} produces ${e.M} by the evening. Patients who have ${e.Mit} already notice no change, and are usually the better pleased.`,
         (e) => say`The word ${em('cure')} is traditional. ${first(e.R)} induces ${e.M}, which it does better than anything else on the shelf, and there has always been a steady demand from people with engagements they would rather not keep.`],
       trial: [
         (e) => say`At ${e.town()} in ${e.yt}, ${e.n} ${e.Ts} in good health were given ${e.R} at breakfast. By supper none of them was in good health, and the report calls this a complete success.`,
@@ -234,21 +234,21 @@
         (e) => say`Do not repeat the dose. It will not be necessary, and the patient will have begun to ask questions.`,
         (e) => say`Not to be given to anybody who is needed.`],
       witness: [
-        (e) => say`I had never had ${e.M} in my life. One dose, and I have not been without it since.`,
+        (e) => say`I had never had ${e.M} in my life. One dose, and I have not been without ${e.Mit} since.`,
         (e) => say`My employer did not believe in ${e.M}. He does now. We took it together.`,
         (e) => say`I asked for something for my ${e.M}, and was given exactly that.`] },
 
     { key: 'exchanges', weight: 2, given: (e) => say`for ${e.M}, which it exchanges for ${e.M2}`,
       action: [
-        (e) => say`${first(e.R)} does not abolish ${e.M}. It trades it, at about par, for ${e.M2}, and patients are advised to read up on ${e.M2} beforehand.`,
+        (e) => say`${first(e.R)} does not abolish ${e.M}. It trades ${e.Mit}, at about par, for ${e.M2}, and patients are advised to read up on ${e.M2} beforehand.`,
         (e) => say`What leaves the patient as ${e.M} is back within the week as ${e.M2}. A second course turns it into ${e.M} again. There is seldom a third, as by then most people have formed a preference.`],
       trial: [
         (e) => say`Of ${e.n} patients treated at ${e.town()} in ${e.yt}, all lost their ${e.M} and all acquired ${e.M2}. The hospital declared the books balanced.`],
       caution: [
-        (e) => say`Anyone who has ${e.M2} already should be warned that they will have it twice.`,
+        (e) => say`Anyone who has ${e.M2} already should be warned that they will have ${e.M2it} twice.`,
         (e) => say`No refunds are given, though a third complaint can sometimes be arranged.`],
       witness: [
-        (e) => say`It has taken my ${e.M} clean away. I should like it back.`,
+        (e) => say`It has taken my ${e.M} clean away. I should like ${e.Mit} back.`,
         (e) => say`I would not say better. I would say different.`] },
 
     { key: 'removes', weight: 2, given: (e) => say`for ${e.M}, which it removes to whoever is standing nearest`,
@@ -266,7 +266,7 @@
 
     { key: 'postpones', weight: 2, given: (e) => say`for ${e.M}, which it puts off until ${e.until}`,
       action: [
-        (e) => say`${first(e.R)} does not cure ${e.M}. It makes an appointment for it. The complaint comes back when it said it would, punctually, and with interest at about four per cent.`,
+        (e) => say`${first(e.R)} does not cure ${e.M}. It makes an appointment for ${e.Mit}. The complaint comes back when it said it would, punctually, and with interest at about four per cent.`,
         (e) => say`The complaint withdraws until ${e.until}, and then presents itself again as if nothing had been said.`],
       trial: [
         (e) => say`The ${e.town()} trial began in ${e.yt} and is expected to report shortly.`],
@@ -279,7 +279,7 @@
 
     { key: 'displays', weight: 1.5, given: (e) => say`in ${e.M}, which it makes visible at a distance`,
       action: [
-        (e) => say`${first(e.R)} leaves ${e.M} exactly as before, but makes it plain to everybody else in the room. Many sufferers say that this is all they ever wanted.`],
+        (e) => say`${first(e.R)} leaves ${e.M} exactly as before, but makes ${e.Mit} plain to everybody else in the room. Many sufferers say that this is all they ever wanted.`],
       trial: [
         (e) => say`Observers posted across the harbour at ${e.town()} in ${e.yt} picked out nine cases in ten by eye.`],
       caution: [
@@ -290,7 +290,7 @@
 
     { key: 'reconciles', weight: 2, given: (e) => say`for ${e.M}, to which it reconciles the patient`,
       action: [
-        (e) => say`After the third dose nothing whatever has happened to the ${e.M}, but the patient speaks of it warmly.`,
+        (e) => say`After the third dose nothing whatever has happened to the ${e.M}, but the patient speaks of ${e.Mit} warmly.`,
         (e) => say`${first(e.R)} works on the patient and leaves the complaint alone. By the end of a week the two are generally on good terms.`],
       trial: [
         (e) => say`Asked at the start whether they would part with their ${e.M}, all ${e.n} patients at ${e.town()} said yes. Asked again afterwards, most of them wanted to know what was being offered.`],
@@ -318,7 +318,7 @@
       caution: [
         (e) => say`Of no use to anyone who needs it.`],
       witness: [
-        (e) => say`Forty years I have taken it, and never once had ${e.M}. My neighbour has never had it either, but he has no idea why.`] },
+        (e) => say`Forty years I have taken it, and never once had ${e.M}. My neighbour has never had ${e.Mit} either, but he has no idea why.`] },
 
     { key: 'unmakes', weight: 1.5, given: (e) => say`for ${e.M}, which it cures retrospectively`,
       action: [
@@ -404,7 +404,7 @@
 
     { key: 'translates', weight: 1.5, given: (e) => say`for ${e.M}, which it moves to the other leg`,
       action: [
-        (e) => say`The complaint is moved, by stages, to a part of the body where it is less in the way. ${first(e.M)} in the left ear is thought to be the best that can be hoped for, and many have settled for the knee.`],
+        (e) => say`The complaint is moved, by stages, to a part of the body where it is less in the way. The best that can be hoped for is ${e.M} in the left ear, and many have settled for the knee.`],
       trial: [
         (e) => say`At ${e.town()} in ${e.yt} the ${e.M} of ${e.n} patients had been got as far as the elbow when the money ran out.`],
       caution: [
@@ -570,7 +570,8 @@
 
   // ---- Invented people and places they went -------------------------------------------
 
-  const TOWNS = ['Ghent', 'Leiden', 'Padua', 'Lübeck', 'Uppsala', 'Montpellier', 'Edinburgh', 'Macau', 'Valparaíso', 'Trieste', 'Bergen', 'Cádiz', 'Riga', 'Kraków', 'Smyrna', 'Norwich', 'Ragusa', 'Dresden', 'Basel', 'Palermo', 'Groningen', 'Penzance', 'Hobart', 'Dunedin', 'Cork', 'Aberdeen', 'Bruges', 'Lisbon', 'Antwerp', 'Genoa', 'Whitby', 'Leith', 'Odessa', 'Halifax', 'Tartu', 'Gdańsk'];
+  // All of them were there by 1492, since things happen in them from then on.
+  const TOWNS = ['Ghent', 'Leiden', 'Padua', 'Lübeck', 'Uppsala', 'Montpellier', 'Edinburgh', 'Malacca', 'Cartagena', 'Trieste', 'Bergen', 'Cádiz', 'Riga', 'Kraków', 'Smyrna', 'Norwich', 'Ragusa', 'Dresden', 'Basel', 'Palermo', 'Groningen', 'Penzance', 'Hull', 'Dundee', 'Cork', 'Aberdeen', 'Bruges', 'Lisbon', 'Antwerp', 'Genoa', 'Whitby', 'Leith', 'Ostend', 'Halifax', 'Tartu', 'Gdańsk'];
   const TITLES = ['Dr.', 'Dr.', 'Professor', 'Canon', 'Captain', 'Alderman', 'Sister', 'the Rev.', 'Madame', 'Brother', 'the Widow'];
   const GIVEN = ['Ambrose', 'Ottilie', 'Cornelius', 'Perpetua', 'Hepzibah', 'Lavinia', 'Barnabas', 'Clementia', 'Thaddeus', 'Septimus', 'Wilhelmina', 'Crispin', 'Euphemia', 'Lazarus', 'Horatio', 'Dorothea', 'Phineas', 'Leopold', 'Tobias', 'Rosamund', 'Casimir', 'Beatrix', 'Constance', 'Hieronymus', 'Mehitabel', 'Evander'];
   const SURNAMES = ['Quillfeather', 'Vandersloot', 'Oakapple', 'Thrupp', 'Pellicane', 'Marrowby', 'Stoatley', 'Zwickel', 'Hollowbread', 'Skelhorn', 'Achterbos', 'Loosemore', 'Sallowfield', 'Mossop', 'Brindlecombe', 'Ferrule', 'Wragg', 'Plumtree', 'Gorringe', 'Trubshaw', 'Lovibond', 'Cattermole', 'Cheeseright', 'Twelvetrees', 'Nettlefold', 'Rainbird', 'Birdwhistle', 'Haverstock'];
@@ -647,7 +648,7 @@
       R: `the ${form.short}`, P: part.at ? real(part.name, wikipedia(part.at)) : part.name, Pit: part.many ? 'them' : 'it',
       V: thing(virtue, titleCase(virtue.label)), vDesc: quoted(virtue),
       T: thing(trade, trade.label), Ts: thing(trade, plural(trade.label)), aT: [`${article(trade.label)} `, thing(trade, trade.label)], tDesc: quoted(trade),
-      M: thing(malady, malady.label), M2: thing(other, other.label),
+      M: thing(malady, malady.label), Mit: them(malady.label), M2: thing(other, other.label), M2it: them(other.label),
       epithet: { ...real(capital(epithet), plant.url), em: true }, gloss: sense?.gloss && real(sense.gloss, LATIN, 'Botanical Latin, or Greek'),
       year: plant.year && real(String(plant.year), plant.data, 'When this name was published, according to Wikidata'),
       author: plant.author && real(plant.author.label, plant.author.url, plant.author.desc),
@@ -670,7 +671,7 @@
     const by = real(processName, wikipedia(process.at), 'A real process, not normally used on orchids');
     const looks = draw('looks', LOOKS[form.kind]);
     const smell = choose('smell', SMELLS);
-    // Nobody can be expected to know what koumpounophobia is, so say so the first time.
+    // Nobody can be expected to know what koumpounophobia is, so the first mention explains.
     const { M, M2 } = e;
     const explain = (x, name) => {
       const what = x.desc?.length > 80 ? x.desc.split(/[,;:]/)[0] : x.desc;
